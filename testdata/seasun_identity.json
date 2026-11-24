@@ -1,0 +1,2333 @@
+{
+  "source": "seasun UID + common.on_command/report + outgoing.convert; moemoe 0.0.8",
+  "source_sha256": {
+    "plugin/package.py": "43cc306cfe1ff69ad4648826ec9362015dc3fd86ff91dcc74debdb5842ed3a9b",
+    "plugin/outgoing.py": "1ff06e176372729c971f19d648254a1e315fa2bb99eff5ecdba013037ddbd23f",
+    "plugin/common.py": "988a692d7bfc6f3323d59630ddc19ec2b2602798608f4f8f1170edb874ca19a5",
+    "plugin/activate/__init__.py": "ba465a5b9c9c24df4f4a9f2103855eaae3bf800d21a63a3ca658813ff39fafab",
+    "plugin/activate/content.py": "2ff205af4caa67e5da9c654cd9bf338d97529437363823bd2d8cd586cf104dcd"
+  },
+  "cases": [
+    {
+      "name": "name-UID",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "name": "name-uid",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /uid ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "name": "name-openid",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /openid ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "name": "name-GID",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /GID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "name": "name-gid",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /gid ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "name": "extra-arguments",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID extra arguments\n keep ignoring ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "name": "unclosed-quote-ignored",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID \"unfinished",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "name": "nickname-and-empty-prefix",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/",
+        ""
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> 小助手，uid ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "name": "member-openid",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：member-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "name": "before-ready",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": null,
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot123> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：（test-bot）\n机器人 openid：\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "name": "null-ready-identity",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": null,
+          "openid": null
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot123> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：（test-bot）\n机器人 openid：\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "name": "case-sensitive",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": "/Uid",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [],
+      "calls": [],
+      "failures": []
+    },
+    {
+      "name": "unknown-command",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": "/UIDmore",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [],
+      "calls": [],
+      "failures": []
+    },
+    {
+      "name": "missing-prefix",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": "UID",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [],
+      "calls": [],
+      "failures": []
+    },
+    {
+      "name": "private-rejected",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "C2C_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "content": "/UID",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [],
+      "calls": [],
+      "failures": []
+    },
+    {
+      "name": "err_code-40034141",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": 40034141,
+            "message": "test-platform-error",
+            "code": 123
+          },
+          "trace": "failure-trace"
+        },
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        },
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "该图片内容无法发送，请联系管理员",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": 40034141,
+            "message": "test-platform-error",
+            "code": 123
+          },
+          "trace": "failure-trace"
+        }
+      ]
+    },
+    {
+      "name": "code-40034141",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 400,
+          "body": {
+            "code": 40034141,
+            "message": "test-platform-error"
+          },
+          "trace": "failure-trace"
+        },
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        },
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "该图片内容无法发送，请联系管理员",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": [
+        {
+          "status": 400,
+          "body": {
+            "code": 40034141,
+            "message": "test-platform-error"
+          },
+          "trace": "failure-trace"
+        }
+      ]
+    },
+    {
+      "name": "err_code-40034006",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": 40034006,
+            "message": "test-platform-error",
+            "code": 123
+          },
+          "trace": "failure-trace"
+        },
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        },
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "该消息内容无法发送，请联系管理员",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": 40034006,
+            "message": "test-platform-error",
+            "code": 123
+          },
+          "trace": "failure-trace"
+        }
+      ]
+    },
+    {
+      "name": "code-40034006",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 400,
+          "body": {
+            "code": 40034006,
+            "message": "test-platform-error"
+          },
+          "trace": "failure-trace"
+        },
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        },
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "该消息内容无法发送，请联系管理员",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": [
+        {
+          "status": 400,
+          "body": {
+            "code": 40034006,
+            "message": "test-platform-error"
+          },
+          "trace": "failure-trace"
+        }
+      ]
+    },
+    {
+      "name": "err_code-40054002",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": 40054002,
+            "message": "test-platform-error",
+            "code": 123
+          },
+          "trace": "failure-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": 40054002,
+            "message": "test-platform-error",
+            "code": 123
+          },
+          "trace": "failure-trace"
+        }
+      ]
+    },
+    {
+      "name": "code-40054002",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 400,
+          "body": {
+            "code": 40054002,
+            "message": "test-platform-error"
+          },
+          "trace": "failure-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": [
+        {
+          "status": 400,
+          "body": {
+            "code": 40054002,
+            "message": "test-platform-error"
+          },
+          "trace": "failure-trace"
+        }
+      ]
+    },
+    {
+      "name": "err_code-40034105",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": 40034105,
+            "message": "test-platform-error",
+            "code": 123
+          },
+          "trace": "failure-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": 40034105,
+            "message": "test-platform-error",
+            "code": 123
+          },
+          "trace": "failure-trace"
+        }
+      ]
+    },
+    {
+      "name": "code-40034105",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 400,
+          "body": {
+            "code": 40034105,
+            "message": "test-platform-error"
+          },
+          "trace": "failure-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": [
+        {
+          "status": 400,
+          "body": {
+            "code": 40034105,
+            "message": "test-platform-error"
+          },
+          "trace": "failure-trace"
+        }
+      ]
+    },
+    {
+      "name": "primary-code-wins",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": 123,
+            "code": 40054002
+          },
+          "trace": "failure-trace"
+        },
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        },
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "出了点问题，已经记下来了",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": 123,
+            "code": 40054002
+          },
+          "trace": "failure-trace"
+        }
+      ]
+    },
+    {
+      "name": "zero-primary-code",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": 0,
+            "code": 40034006
+          },
+          "trace": "failure-trace"
+        },
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        },
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "该消息内容无法发送，请联系管理员",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": 0,
+            "code": 40034006
+          },
+          "trace": "failure-trace"
+        }
+      ]
+    },
+    {
+      "name": "null-primary-code",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": null,
+            "code": 40034006
+          },
+          "trace": "failure-trace"
+        },
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        },
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "该消息内容无法发送，请联系管理员",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": null,
+            "code": 40034006
+          },
+          "trace": "failure-trace"
+        }
+      ]
+    },
+    {
+      "name": "string-code-is-not-number",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": "40054002",
+            "code": 40054002
+          },
+          "trace": "failure-trace"
+        },
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        },
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "出了点问题，已经记下来了",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": "40054002",
+            "code": 40054002
+          },
+          "trace": "failure-trace"
+        }
+      ]
+    },
+    {
+      "name": "non-object-error",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 400,
+          "body": "bad gateway",
+          "trace": "failure-trace"
+        },
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        },
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "出了点问题，已经记下来了",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": [
+        {
+          "status": 400,
+          "body": "bad gateway",
+          "trace": "failure-trace"
+        }
+      ]
+    },
+    {
+      "name": "missing-code",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 400,
+          "body": {
+            "message": "test-platform-error"
+          },
+          "trace": "failure-trace"
+        },
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        },
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "出了点问题，已经记下来了",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": [
+        {
+          "status": 400,
+          "body": {
+            "message": "test-platform-error"
+          },
+          "trace": "failure-trace"
+        }
+      ]
+    },
+    {
+      "name": "robot-error",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 0,
+          "body": {
+            "error": "test-robot-error"
+          },
+          "trace": "failure-trace"
+        },
+        {
+          "status": 200,
+          "body": {
+            "id": "reply-test"
+          },
+          "trace": "success-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        },
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "出了点问题，已经记下来了",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": [
+        {
+          "status": 0,
+          "body": {
+            "error": "test-robot-error"
+          },
+          "trace": "failure-trace"
+        }
+      ]
+    },
+    {
+      "name": "non-scalar-primary-code",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": [
+              123
+            ]
+          },
+          "trace": "failure-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": [
+              123
+            ]
+          },
+          "trace": "failure-trace"
+        }
+      ]
+    },
+    {
+      "name": "non-scalar-fallback-code",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 400,
+          "body": {
+            "code": {
+              "value": 123
+            }
+          },
+          "trace": "failure-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": [
+        {
+          "status": 400,
+          "body": {
+            "code": {
+              "value": 123
+            }
+          },
+          "trace": "failure-trace"
+        }
+      ]
+    },
+    {
+      "name": "notice-also-fails",
+      "bot_id": "test-bot",
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "ready": {
+        "type": "robot",
+        "event": "ready",
+        "data": {
+          "bot": "test-bot",
+          "app_id": "ready-app",
+          "name": "测试机器人",
+          "openid": "bot-openid"
+        }
+      },
+      "event": {
+        "type": "event",
+        "app_id": "event-app",
+        "payload": {
+          "id": "event-test",
+          "op": 0,
+          "s": 42,
+          "t": "GROUP_AT_MESSAGE_CREATE",
+          "d": {
+            "id": "message-test",
+            "group_openid": "group-test",
+            "content": " <@bot-openid> /UID ",
+            "author": {
+              "id": "sender-test",
+              "member_openid": "member-test",
+              "nickname": "测试用户"
+            }
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": 123
+          },
+          "trace": "failure-trace"
+        },
+        {
+          "status": 403,
+          "body": {
+            "err_code": 40054002
+          },
+          "trace": "notice-trace"
+        }
+      ],
+      "calls": [
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "机器人：测试机器人（test-bot）\n机器人 openid：bot-openid\n群 openid：group-test\n发言人 openid：sender-test",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        },
+        {
+          "type": "call",
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "出了点问题，已经记下来了",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "failures": [
+        {
+          "status": 400,
+          "body": {
+            "err_code": 123
+          },
+          "trace": "failure-trace"
+        }
+      ]
+    }
+  ]
+}
