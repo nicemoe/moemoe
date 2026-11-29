@@ -119,9 +119,64 @@ func runProtected(ctx context.Context, label string, fn func(context.Context) er
 		return
 	}
 	if err := fn(ctx); err != nil {
-		if ctx.Err() != nil && (errors.Is(err, context.Canceled) || errors.Is(err, ErrDisconnected)) {
+		if ctx.Err() != nil && isCancelOnlyError(err) {
 			return
 		}
 		slog.Error(fmt.Sprintf("%s failed: %v", label, err))
 	}
+}
+
+type disconnectError struct {
+	cause error
+}
+
+func wrapDisconnect(cause error) error {
+	if cause == nil {
+		return ErrDisconnected
+	}
+	return disconnectError{cause: cause}
+}
+
+func (e disconnectError) Error() string {
+	return fmt.Sprintf("%s: %v", ErrDisconnected.Error(), e.cause)
+}
+
+func (e disconnectError) Is(target error) bool {
+	return target == ErrDisconnected
+}
+
+func (e disconnectError) Unwrap() error {
+	return e.cause
+}
+
+// isCancelOnlyError 仅在错误（或 errors.Join 的每一分支）均属于取消或断连时返回 true，
+// 避免 errors.Join(context.Canceled, rollbackErr)（含单层 %w 包装）中的回滚错误被静默吞掉。
+func isCancelOnlyError(err error) bool {
+	if err == nil {
+		return true
+	}
+	if err == context.Canceled || err == ErrDisconnected {
+		return true
+	}
+	if is, ok := err.(interface{ Is(error) bool }); ok {
+		if is.Is(context.Canceled) || is.Is(ErrDisconnected) {
+			return true
+		}
+	}
+	if multi, ok := err.(interface{ Unwrap() []error }); ok {
+		errs := multi.Unwrap()
+		if len(errs) == 0 {
+			return false
+		}
+		for _, sub := range errs {
+			if !isCancelOnlyError(sub) {
+				return false
+			}
+		}
+		return true
+	}
+	if inner := errors.Unwrap(err); inner != nil {
+		return isCancelOnlyError(inner)
+	}
+	return false
 }

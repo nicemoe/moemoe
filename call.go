@@ -127,10 +127,10 @@ func (c *connection) call(ctx context.Context, request Call) (result Result, err
 			return Result{}, endErr
 		}
 		if c.ctx.Err() != nil {
-			return Result{}, fmt.Errorf("%w: %w", ErrDisconnected, context.Cause(c.ctx))
+			return Result{}, wrapDisconnect(context.Cause(c.ctx))
 		}
 		if errors.Is(err, net.ErrClosed) {
-			err = fmt.Errorf("%w: %w", ErrDisconnected, err)
+			err = wrapDisconnect(err)
 		}
 		return Result{}, fmt.Errorf("发送 call: %w", err)
 	}
@@ -150,7 +150,7 @@ func (c *connection) call(ctx context.Context, request Call) (result Result, err
 			return Result{}, endErr
 		}
 		if c.ctx.Err() != nil {
-			return Result{}, fmt.Errorf("%w: %w", ErrDisconnected, context.Cause(c.ctx))
+			return Result{}, wrapDisconnect(context.Cause(c.ctx))
 		}
 		return Result{}, ctx.Err()
 	}

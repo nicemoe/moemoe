@@ -144,7 +144,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	defer stopClose()
 
 	err = conn.read(readCtx)
-	if !conn.end(fmt.Errorf("%w: %w", ErrDisconnected, err)) || ctx.Err() != nil || errors.Is(err, net.ErrClosed) {
+	if !conn.end(wrapDisconnect(err)) || ctx.Err() != nil || errors.Is(err, net.ErrClosed) {
 		return
 	}
 	if isNormalDisconnect(err) {

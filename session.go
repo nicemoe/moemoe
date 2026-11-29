@@ -106,7 +106,7 @@ func (s *Session) Wait(ctx context.Context) (*MessageEvent, error) {
 		case s.conn.endErr != nil:
 			err = s.conn.endErr
 		case s.conn.ctx.Err() != nil:
-			err = fmt.Errorf("%w: %w", ErrDisconnected, context.Cause(s.conn.ctx))
+			err = wrapDisconnect(context.Cause(s.conn.ctx))
 		case ctx.Err() != nil:
 			err = ctx.Err()
 		case s.owner.Err() != nil:

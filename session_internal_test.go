@@ -233,3 +233,23 @@ func TestSessionConcurrentWaitersReceiveEachMessageOnce(t *testing.T) {
 		}
 	}
 }
+
+func TestIsCancelOnlyError(t *testing.T) {
+	rbErr := errors.New("rollback failed")
+	cause := errors.New("eof")
+	if !isCancelOnlyError(context.Canceled) {
+		t.Fatal("context.Canceled 应识别为仅取消错误")
+	}
+	if !isCancelOnlyError(wrapDisconnect(cause)) {
+		t.Fatal("wrapDisconnect(cause) 应识别为仅取消错误")
+	}
+	if !isCancelOnlyError(fmt.Errorf("发送失败: %w", wrapDisconnect(cause))) {
+		t.Fatal("包装后的 wrapDisconnect 应识别为仅取消错误")
+	}
+	if isCancelOnlyError(errors.Join(context.Canceled, rbErr)) {
+		t.Fatal("含回滚失败的 errors.Join 不应视为仅取消错误")
+	}
+	if isCancelOnlyError(fmt.Errorf("清理失败: %w", errors.Join(context.Canceled, rbErr))) {
+		t.Fatal("单层 %w 包装的含回滚失败 multi-error 不应视为仅取消错误")
+	}
+}

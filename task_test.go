@@ -165,7 +165,7 @@ func TestConnectionTaskCanceledOnReconnectWhileServerTaskSurvives(t *testing.T) 
 
 	connTaskStarted := make(chan struct{})
 	connTaskCanceled := make(chan struct{})
-	var connTask *moemoe.Task
+	connTaskCh := make(chan *moemoe.Task, 1)
 	var connEvent *moemoe.MessageEvent
 	var mu sync.Mutex
 
@@ -173,13 +173,15 @@ func TestConnectionTaskCanceledOnReconnectWhileServerTaskSurvives(t *testing.T) 
 		mu.Lock()
 		connEvent = event
 		mu.Unlock()
-		var startErr error
-		connTask, startErr = event.StartTask(func(taskCtx context.Context) error {
+		task, startErr := event.StartTask(func(taskCtx context.Context) error {
 			close(connTaskStarted)
 			<-taskCtx.Done()
 			close(connTaskCanceled)
 			return taskCtx.Err()
 		})
+		if startErr == nil {
+			connTaskCh <- task
+		}
 		return startErr
 	}); err != nil {
 		t.Fatalf("OnMessage failed: %v", err)
@@ -212,6 +214,12 @@ func TestConnectionTaskCanceledOnReconnectWhileServerTaskSurvives(t *testing.T) 
 	case <-connTaskCanceled:
 	case <-ctx.Done():
 		t.Fatal("connection task was not canceled on reconnect")
+	}
+	var connTask *moemoe.Task
+	select {
+	case connTask = <-connTaskCh:
+	case <-ctx.Done():
+		t.Fatal("connection task handle was not received")
 	}
 	select {
 	case <-connTask.Done():
