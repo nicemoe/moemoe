@@ -1,14 +1,16 @@
 package moemoe
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
 	"net"
-	"runtime/debug"
+	"regexp"
 	"slices"
+	"strings"
 )
 
 // BotInfo 是收到事件时的机器人身份快照，ID 来自连接头 X-Bot-Id。
@@ -21,64 +23,274 @@ type BotInfo struct {
 	Ready json.RawMessage
 }
 
-// GroupMessageAuthor 保留群消息 author 中的身份和昵称字段。
-type GroupMessageAuthor struct {
+// MessageAuthor 保留消息 author 中的身份、昵称和群角色字段。
+type MessageAuthor struct {
 	ID             string `json:"id"`
 	MemberOpenID   string `json:"member_openid"`
+	UserOpenID     string `json:"user_openid"`
+	MemberRole     string `json:"member_role"`
 	Nickname       string `json:"nickname"`
 	MemberNickname string `json:"member_nickname"`
 }
 
-// GroupMessage 保留群消息 d 中的消息 ID、群标识、正文和发送者。
-type GroupMessage struct {
-	ID          string             `json:"id"`
-	GroupOpenID string             `json:"group_openid"`
-	Content     string             `json:"content"`
-	Author      GroupMessageAuthor `json:"author"`
+// MessageAttachment 保留消息 attachments 中的常见媒体字段；完整原文仍在 Payload 中。
+type MessageAttachment struct {
+	URL         string `json:"url"`
+	ContentType string `json:"content_type"`
+	Filename    string `json:"filename"`
 }
 
-// GroupAtMessage 是 GROUP_AT_MESSAGE_CREATE 事件。
+// MessageScene 保留消息 message_scene 中的扩展键值列表（如 msg_idx=、ref_msg_idx=）。
+type MessageScene struct {
+	Ext []string `json:"ext"`
+}
+
+// MessageData 保留消息 d 中的消息 ID、群标识、正文、发送者、附件和引用字段；私聊没有 group_openid。
+type MessageData struct {
+	ID           string              `json:"id"`
+	GroupOpenID  string              `json:"group_openid"`
+	Content      string              `json:"content"`
+	Author       MessageAuthor       `json:"author"`
+	Attachments  []MessageAttachment `json:"attachments"`
+	MessageScene *MessageScene       `json:"message_scene"`
+	MsgElements  []json.RawMessage   `json:"msg_elements"`
+}
+
+// MessageEvent 是群 @、普通群或私聊消息，Type 保留 payload.t。
 // ID 对应 payload.id，Data.ID 对应 payload.d.id。Payload 保留未知字段及缺失、null 等原始语义。
-type GroupAtMessage struct {
+type MessageEvent struct {
 	Bot     BotInfo
+	Type    string
 	ID      string
 	Seq     *uint32
-	Data    GroupMessage
+	Data    MessageData
 	Payload json.RawMessage
 
 	conn *connection
 }
 
-// UserOpenID 返回发言人标识，沿用 Python moemoe 的 author.id 优先、member_openid 次之的规则。
-func (e *GroupAtMessage) UserOpenID() string {
-	if e.Data.Author.ID != "" {
-		return e.Data.Author.ID
+// UserOpenID 按 author.id、member_openid、user_openid 的顺序返回首个非空标识。
+func (e *MessageEvent) UserOpenID() string {
+	return cmp.Or(e.Data.Author.ID, e.Data.Author.MemberOpenID, e.Data.Author.UserOpenID)
+}
+
+// IsGroup 按 group_openid 是否非空判断群聊场景，沿用 Python moemoe 的规则。
+func (e *MessageEvent) IsGroup() bool {
+	return e.Data.GroupOpenID != ""
+}
+
+// Role 返回 author.member_role 原值；缺失时为空，不推断或补写角色。
+func (e *MessageEvent) Role() string {
+	return e.Data.Author.MemberRole
+}
+
+// ToMe 对普通群消息检查正文是否包含机器人的精确提及；机器人 OpenID 未知时返回 false。
+// 群 @ 和私聊消息返回 true；昵称不算提及。
+func (e *MessageEvent) ToMe() bool {
+	if e.Type != "GROUP_MESSAGE_CREATE" {
+		return true
 	}
-	return e.Data.Author.MemberOpenID
+	id := e.Bot.OpenID
+	return id != "" && (strings.Contains(e.Data.Content, "<@"+id+">") ||
+		strings.Contains(e.Data.Content, "<@!"+id+">"))
+}
+
+var leadingMessageMention = regexp.MustCompile(`^<@!?[0-9A-Za-z]+>`)
+
+// Text 去除正文中的机器人提及和首尾空白，不修改 Data.Content。
+// OpenID 未知时，仅群 @ 事件移除开头的一处提及。
+func (e *MessageEvent) Text() string {
+	text := e.Data.Content
+	if id := e.Bot.OpenID; id != "" {
+		text = strings.ReplaceAll(text, "<@"+id+">", "")
+		text = strings.ReplaceAll(text, "<@!"+id+">", "")
+	} else if e.Type == "GROUP_AT_MESSAGE_CREATE" {
+		text = leadingMessageMention.ReplaceAllString(strings.TrimLeftFunc(text, isCommandSpace), "")
+	}
+	return strings.TrimFunc(text, isCommandSpace)
+}
+
+// MsgIdx 返回本条消息的引用索引（message_scene.ext 中的 msg_idx=），缺失时为空串。
+func (e *MessageEvent) MsgIdx() string {
+	return e.sceneExt("msg_idx")
+}
+
+// RefMsgIdx 返回本条消息引用的目标索引（message_scene.ext 中的 ref_msg_idx=），缺失时为空串。
+func (e *MessageEvent) RefMsgIdx() string {
+	return e.sceneExt("ref_msg_idx")
+}
+
+// Quoted 返回被引用消息在 msg_elements 中的原始 JSON 对象；未引用或索引未命中时返回 nil。
+func (e *MessageEvent) Quoted() json.RawMessage {
+	ref := e.RefMsgIdx()
+	if ref == "" {
+		return nil
+	}
+	for _, raw := range e.Data.MsgElements {
+		var item struct {
+			MsgIdx string `json:"msg_idx"`
+		}
+		if json.Unmarshal(raw, &item) == nil && item.MsgIdx == ref {
+			return slices.Clone(raw)
+		}
+	}
+	return nil
+}
+
+func (e *MessageEvent) sceneExt(key string) string {
+	if e.Data.MessageScene == nil {
+		return ""
+	}
+	prefix := key + "="
+	for _, entry := range e.Data.MessageScene.Ext {
+		if value, ok := strings.CutPrefix(entry, prefix); ok {
+			return value
+		}
+	}
+	return ""
+}
+
+func (e *MessageEvent) scene() (kind, target string) {
+	if e.IsGroup() {
+		return "groups", e.Data.GroupOpenID
+	}
+	return "users", e.UserOpenID()
 }
 
 // Call 经收到本事件的连接发起调用，取消与超时语义同 Server.Call。
-func (e *GroupAtMessage) Call(ctx context.Context, request Call) (Result, error) {
-	if e.conn == nil {
+func (e *MessageEvent) Call(ctx context.Context, request Call) (Result, error) {
+	if e == nil || e.conn == nil {
 		return Result{}, ErrDisconnected
 	}
 	return e.conn.call(ctx, request)
 }
 
-// OnGroupAtMessage 注册群 @ 消息回调。回调并发执行，应响应 ctx 的取消并返回。
+type messageHandler struct {
+	kind   string
+	handle func(context.Context, *MessageEvent) error
+}
+
+// OnMessage 注册群 @、普通群和私聊消息回调。回调并发执行，应响应 ctx 的取消并返回。
 // 回调返回时，其 ctx 结束，用该 ctx 创建的会话随之关闭。
 // 回调返回的错误和 panic 在框架边界记录。调用方在回调外执行 Close，等待回调退出。
-func (s *Server) OnGroupAtMessage(handler func(context.Context, *GroupAtMessage) error) error {
+func (s *Server) OnMessage(handler func(context.Context, *MessageEvent) error) error {
+	return s.onMessage("", handler)
+}
+
+// OnGroupAtMessage 只接收 GROUP_AT_MESSAGE_CREATE，回调生命周期同 OnMessage。
+func (s *Server) OnGroupAtMessage(handler func(context.Context, *MessageEvent) error) error {
+	return s.onMessage("GROUP_AT_MESSAGE_CREATE", handler)
+}
+
+func (s *Server) onMessage(kind string, handler func(context.Context, *MessageEvent) error) error {
 	if handler == nil {
-		return errors.New("群 @ 消息回调不能为空")
+		return errors.New("消息回调不能为空")
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.connections == nil {
 		return net.ErrClosed
 	}
-	s.groupAtHandlers = append(s.groupAtHandlers, handler)
+	s.messageHandlers = append(s.messageHandlers, messageHandler{kind: kind, handle: handler})
 	return nil
+}
+
+// Event 表示一条通用 QQ 通知事件（如 GROUP_ADD_ROBOT、GROUP_JOIN_REQUEST、GROUP_MEMBER_ADD）。
+type Event struct {
+	Bot     BotInfo
+	Type    string
+	ID      string
+	Seq     *uint32
+	Data    json.RawMessage
+	Payload json.RawMessage
+
+	conn *connection
+}
+
+type eventHandler struct {
+	kind   string
+	handle func(context.Context, *Event) error
+}
+
+// OnEvent 注册指定事件类型的通知回调（如 "GROUP_ADD_ROBOT"、"GROUP_JOIN_REQUEST"、"GROUP_MEMBER_ADD"）。
+// kind 为空字符串时接收全部非消息通知事件。回调不阻塞读取循环，也不消耗消息会话。
+func (s *Server) OnEvent(kind string, handler func(context.Context, *Event) error) error {
+	if handler == nil {
+		return errors.New("事件回调不能为空")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.connections == nil {
+		return net.ErrClosed
+	}
+	s.eventHandlers = append(s.eventHandlers, eventHandler{kind: kind, handle: handler})
+	return nil
+}
+
+type eventDataFields struct {
+	GroupOpenID   string `json:"group_openid"`
+	MemberOpenID  string `json:"member_openid"`
+	JoinRequestID string `json:"join_request_id"`
+}
+
+func decodeEventFields(raw json.RawMessage) eventDataFields {
+	var fields eventDataFields
+	if len(raw) > 0 {
+		_ = json.Unmarshal(raw, &fields)
+	}
+	return fields
+}
+
+// GroupOpenID 返回事件载荷 d.group_openid；不存在时返回空串。
+func (e *Event) GroupOpenID() string { return decodeEventFields(e.Data).GroupOpenID }
+
+// MemberOpenID 返回事件载荷 d.member_openid；不存在时返回空串。
+func (e *Event) MemberOpenID() string { return decodeEventFields(e.Data).MemberOpenID }
+
+// JoinRequestID 返回事件载荷 d.join_request_id；不存在时返回空串。
+func (e *Event) JoinRequestID() string { return decodeEventFields(e.Data).JoinRequestID }
+
+// Call 使用收到本通知的机器人连接发送 robot 接口请求。
+func (e *Event) Call(ctx context.Context, request Call) (Result, error) {
+	if e == nil || e.conn == nil {
+		return Result{}, ErrDisconnected
+	}
+	return e.conn.call(ctx, request)
+}
+
+// Send 向本通知所属群回复组合消息，携带 event_id（省略 msg_id）与 passive:"auto"。
+func (e *Event) Send(ctx context.Context, message Message) ([]Result, error) {
+	if e == nil || e.conn == nil {
+		return nil, ErrDisconnected
+	}
+	groupID := e.GroupOpenID()
+	if groupID == "" {
+		return nil, errors.New("通知事件缺少 group_openid，无法回复群消息")
+	}
+	return sendToConn(ctx, e.conn, "groups", groupID, "", e.ID, "Event "+e.Type+" reply", message)
+}
+
+// StartTask 启动归属于收到本通知的机器人连接的后台任务。
+func (e *Event) StartTask(fn func(context.Context) error) (*Task, error) {
+	if fn == nil {
+		return nil, errors.New("后台任务函数不能为空")
+	}
+	if e == nil || e.conn == nil {
+		return nil, ErrDisconnected
+	}
+	return e.conn.startTask(fn)
+}
+
+func (e *Event) clone() *Event {
+	copied := *e
+	copied.Bot.Ready = slices.Clone(e.Bot.Ready)
+	copied.Data = slices.Clone(e.Data)
+	copied.Payload = slices.Clone(e.Payload)
+	if e.Seq != nil {
+		seq := *e.Seq
+		copied.Seq = &seq
+	}
+	return &copied
 }
 
 func (c *connection) ready(raw json.RawMessage) error {
@@ -93,9 +305,14 @@ func (c *connection) ready(raw json.RawMessage) error {
 	if data.AppID == "" {
 		return errors.New("ready.data 缺少有效的 app_id")
 	}
-	c.info = BotInfo{
+	info := BotInfo{
 		ID: c.id, AppID: data.AppID, OpenID: data.OpenID, Name: data.Name, Ready: raw,
 	}
+	c.mu.Lock()
+	c.info = info
+	c.mu.Unlock()
+	openid := cmp.Or(info.OpenID, "(unknown)")
+	slog.Info(fmt.Sprintf("[Bot %s] Ready %s[%s]", c.id, info.Name, openid))
 	return nil
 }
 
@@ -115,54 +332,92 @@ func (c *connection) event(appID string, raw json.RawMessage) error {
 	if payload.Type == "" {
 		return errors.New("event.payload 缺少有效的 t")
 	}
+	c.mu.Lock()
 	c.info.AppID = appID
-	if payload.Type != "GROUP_AT_MESSAGE_CREATE" {
+	botInfo := c.info
+	c.mu.Unlock()
+	switch payload.Type {
+	case "GROUP_AT_MESSAGE_CREATE", "GROUP_MESSAGE_CREATE", "C2C_MESSAGE_CREATE":
+	default:
+		c.dispatchEvent(&Event{
+			Bot:     botInfo,
+			Type:    payload.Type,
+			ID:      payload.ID,
+			Seq:     payload.Seq,
+			Data:    payload.Data,
+			Payload: raw,
+			conn:    c,
+		})
 		return nil
 	}
 
-	var data *GroupMessage
+	var data *MessageData
 	if err := json.Unmarshal(payload.Data, &data); err != nil {
-		return fmt.Errorf("解码 GROUP_AT_MESSAGE_CREATE.d: %w", err)
+		return fmt.Errorf("解码 %s.d: %w", payload.Type, err)
 	}
 	if data == nil {
-		return errors.New("GROUP_AT_MESSAGE_CREATE 缺少有效的 d")
+		return fmt.Errorf("%s 缺少有效的 d", payload.Type)
 	}
-	if data.ID == "" || data.GroupOpenID == "" {
-		return errors.New("GROUP_AT_MESSAGE_CREATE 缺少有效的 id 或 group_openid")
+	if data.ID == "" {
+		return fmt.Errorf("%s 缺少有效的 id", payload.Type)
 	}
-	if data.Author.ID == "" && data.Author.MemberOpenID == "" {
-		return errors.New("GROUP_AT_MESSAGE_CREATE 缺少发送者 id 或 member_openid")
+	if payload.Type != "C2C_MESSAGE_CREATE" && data.GroupOpenID == "" {
+		return fmt.Errorf("%s 缺少有效的 group_openid", payload.Type)
 	}
 
-	event := &GroupAtMessage{
-		Bot: c.info, ID: payload.ID, Seq: payload.Seq, Data: *data,
+	event := &MessageEvent{
+		Bot: botInfo, Type: payload.Type, ID: payload.ID, Seq: payload.Seq, Data: *data,
 		Payload: raw, conn: c,
 	}
-	if consumed, err := c.deliverSession(event); err != nil || consumed {
-		return err
+	if event.UserOpenID() == "" {
+		return fmt.Errorf("%s 缺少发送者 id、member_openid 或 user_openid", payload.Type)
+	}
+	slog.Info(formatMessageLog(event))
+	if c.deliverSession(event) {
+		return nil
 	}
 
-	c.server.mu.Lock()
-	handlers := slices.Clone(c.server.groupAtHandlers)
-	c.server.mu.Unlock()
-	c.mu.Lock()
-	if c.endErr != nil {
-		c.mu.Unlock()
+	c.server.mu.RLock()
+	var handlers []func(context.Context, *MessageEvent) error
+	for _, registered := range c.server.messageHandlers {
+		if registered.kind == "" || registered.kind == event.Type {
+			handlers = append(handlers, registered.handle)
+		}
+	}
+	c.server.mu.RUnlock()
+	if len(handlers) == 0 || c.closedErr() != nil {
 		return nil
 	}
 	c.tasks.Add(len(handlers))
-	c.mu.Unlock()
 
-	for _, handler := range handlers {
-		go c.handle(handler, event.clone())
+	for i, handler := range handlers {
+		item := event
+		if i < len(handlers)-1 {
+			item = event.clone()
+		} else {
+			item.Bot.Ready = slices.Clone(item.Bot.Ready)
+		}
+		go c.handle(handler, item)
 	}
 	return nil
 }
 
-func (e *GroupAtMessage) clone() *GroupAtMessage {
+func (e *MessageEvent) clone() *MessageEvent {
 	copy := *e
 	copy.Payload = slices.Clone(e.Payload)
 	copy.Bot.Ready = slices.Clone(e.Bot.Ready)
+	copy.Data.Attachments = slices.Clone(e.Data.Attachments)
+	if e.Data.MessageScene != nil {
+		scene := MessageScene{Ext: slices.Clone(e.Data.MessageScene.Ext)}
+		copy.Data.MessageScene = &scene
+	}
+	if len(e.Data.MsgElements) > 0 {
+		elems := make([]json.RawMessage, len(e.Data.MsgElements))
+		for i, raw := range e.Data.MsgElements {
+			elems[i] = slices.Clone(raw)
+		}
+		copy.Data.MsgElements = elems
+	}
 	if e.Seq != nil {
 		seq := *e.Seq
 		copy.Seq = &seq
@@ -170,23 +425,44 @@ func (e *GroupAtMessage) clone() *GroupAtMessage {
 	return &copy
 }
 
-func (c *connection) handle(handler func(context.Context, *GroupAtMessage) error, event *GroupAtMessage) {
+func (c *connection) handle(handler func(context.Context, *MessageEvent) error, event *MessageEvent) {
 	defer c.tasks.Done()
 	ctx, cancel := context.WithCancel(c.ctx)
 	defer cancel() // 回调结束时释放用该 context 创建的会话。
-	defer func() {
-		if value := recover(); value != nil {
-			slog.Error("群 @ 消息回调 panic", "bot_id", c.id, "message_id", event.Data.ID,
-				"panic", value, "stack", string(debug.Stack()))
+	runProtected(ctx, fmt.Sprintf("[Bot %s] Message %s handler", c.id, eventLogID(event)), func(ctx context.Context) error {
+		return handler(ctx, event)
+	})
+}
+
+func (c *connection) dispatchEvent(event *Event) {
+	c.server.mu.RLock()
+	var handlers []func(context.Context, *Event) error
+	for _, registered := range c.server.eventHandlers {
+		if registered.kind == "" || registered.kind == event.Type {
+			handlers = append(handlers, registered.handle)
 		}
-	}()
-	if c.ctx.Err() != nil {
+	}
+	c.server.mu.RUnlock()
+	if len(handlers) == 0 || c.closedErr() != nil {
 		return
 	}
-	if err := handler(ctx, event); err != nil {
-		if c.ctx.Err() != nil && (errors.Is(err, context.Canceled) || errors.Is(err, ErrDisconnected)) {
-			return
+	c.tasks.Add(len(handlers))
+	for i, handler := range handlers {
+		item := event
+		if i < len(handlers)-1 {
+			item = event.clone()
+		} else {
+			item.Bot.Ready = slices.Clone(item.Bot.Ready)
 		}
-		slog.Error("群 @ 消息回调失败", "bot_id", c.id, "message_id", event.Data.ID, "error", err)
+		go c.handleEvent(handler, item)
 	}
+}
+
+func (c *connection) handleEvent(handler func(context.Context, *Event) error, event *Event) {
+	defer c.tasks.Done()
+	ctx, cancel := context.WithCancel(c.ctx)
+	defer cancel()
+	runProtected(ctx, fmt.Sprintf("[Bot %s] Event %s (%s) handler", c.id, event.Type, messageLogID(event.ID)), func(ctx context.Context) error {
+		return handler(ctx, event)
+	})
 }

@@ -91,6 +91,7 @@ func TestServerCallPreservesResult(t *testing.T) {
 		errorText string
 	}{
 		{"http error", 403, `{"err_code":123,"message":"forbidden"}`, "test-trace", "err_code=123"},
+		{"non-string error keeps err_code", 500, `{"err_code":456,"error":{"detail":"nested"}}`, "nested-trace", "err_code=456"},
 		{"robot error", 0, `{"error":"unknown robot endpoint"}`, "", "unknown robot endpoint"},
 		{"absent body", 204, "", "", ""},
 		{"null body", 200, "null", "", ""},
@@ -214,6 +215,59 @@ func TestServerCallRejectsResultWithoutStatus(t *testing.T) {
 	got := awaitCall(t, ctx, done)
 	if !errors.Is(got.err, moemoe.ErrDisconnected) || !strings.Contains(got.err.Error(), "status") {
 		t.Fatalf("缺失 status 时应返回解码原因: %v", got.err)
+	}
+}
+
+func TestCallbackCallReturnsDisconnectedOnConnectionEnd(t *testing.T) {
+	for _, action := range []string{"disconnect", "replace", "shutdown"} {
+		t.Run(action, func(t *testing.T) {
+			backend, url, ctx := newCallServer(t)
+			done := make(chan error, 1)
+			if err := backend.OnGroupAtMessage(func(callbackCtx context.Context, event *moemoe.MessageEvent) error {
+				_, err := event.Call(callbackCtx, moemoe.Call{Method: http.MethodGet, Path: "/robot/status"})
+				done <- err
+				return err
+			}); err != nil {
+				t.Fatal(err)
+			}
+			peer := dialCallPeer(t, ctx, url, "test-bot")
+			writeEventFrame(t, ctx, peer, groupAtFrame)
+			peer.nextCall(t, ctx)
+
+			switch action {
+			case "disconnect":
+				if err := peer.ws.Close(websocket.StatusNormalClosure, ""); err != nil {
+					t.Fatal(err)
+				}
+			case "replace":
+				dialCallPeer(t, ctx, url, "test-bot")
+			case "shutdown":
+				if err := backend.Close(); err != nil {
+					t.Fatal(err)
+				}
+			}
+			select {
+			case err := <-done:
+				if !errors.Is(err, moemoe.ErrDisconnected) {
+					t.Fatalf("回调内调用遇 %s 丢失 ErrDisconnected: %v", action, err)
+				}
+			case <-ctx.Done():
+				t.Fatal("回调内调用未结束")
+			}
+		})
+	}
+}
+
+func TestOtherFrameFieldTypesDoNotBreakResultDecoding(t *testing.T) {
+	backend, url, ctx := newCallServer(t)
+	peer := dialCallPeer(t, ctx, url, "test-bot")
+	// 非 result 帧顶层出现同名异类型字段不应影响连接读取。
+	writeEventFrame(t, ctx, peer, `{"type":"robot","event":"gateway","status":"connected","echo":123}`)
+	done := startCall(ctx, backend, "test-bot", moemoe.Call{Method: http.MethodGet, Path: "/robot/status"})
+	frame := peer.nextCall(t, ctx)
+	peer.reply(t, ctx, frame.Echo, 200, `{"version":"ok"}`, "")
+	if got := awaitCall(t, ctx, done); got.err != nil || string(got.result.Body) != `{"version":"ok"}` {
+		t.Fatalf("非 result 帧字段影响了后续调用: %+v", got)
 	}
 }
 

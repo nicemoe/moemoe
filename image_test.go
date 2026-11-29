@@ -31,7 +31,7 @@ func TestSendImageRequestsAndResult(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			backend, url, ctx := newCallServer(t)
 			completed := make(chan callResult, 1)
-			if err := backend.OnGroupAtMessage(func(ctx context.Context, event *moemoe.GroupAtMessage) error {
+			if err := backend.OnGroupAtMessage(func(ctx context.Context, event *moemoe.MessageEvent) error {
 				result, err := event.SendImage(ctx, imageURL)
 				completed <- callResult{result: result, err: err}
 				return nil
@@ -113,7 +113,7 @@ func TestSendImageUploadFailureStopsSending(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			backend, url, ctx := newCallServer(t)
 			completed := make(chan callResult, 1)
-			if err := backend.OnGroupAtMessage(func(ctx context.Context, event *moemoe.GroupAtMessage) error {
+			if err := backend.OnGroupAtMessage(func(ctx context.Context, event *moemoe.MessageEvent) error {
 				result, err := event.SendImage(ctx, imageURL)
 				completed <- callResult{result: result, err: err}
 				return nil
@@ -158,7 +158,7 @@ func TestSendImageCancellationKeepsConnection(t *testing.T) {
 			backend, url, ctx := newCallServer(t)
 			started := make(chan context.CancelFunc, 1)
 			completed := make(chan callResult, 1)
-			if err := backend.OnGroupAtMessage(func(ctx context.Context, event *moemoe.GroupAtMessage) error {
+			if err := backend.OnGroupAtMessage(func(ctx context.Context, event *moemoe.MessageEvent) error {
 				operationCtx, cancel := context.WithCancel(ctx)
 				defer cancel()
 				started <- cancel
@@ -209,8 +209,8 @@ func TestSendImageCancellationKeepsConnection(t *testing.T) {
 
 func TestSendImageUploadEndsOnReplacement(t *testing.T) {
 	backend, url, ctx := newCallServer(t)
-	received := make(chan *moemoe.GroupAtMessage, 1)
-	if err := backend.OnGroupAtMessage(func(_ context.Context, event *moemoe.GroupAtMessage) error {
+	received := make(chan *moemoe.MessageEvent, 1)
+	if err := backend.OnGroupAtMessage(func(_ context.Context, event *moemoe.MessageEvent) error {
 		received <- event
 		return nil
 	}); err != nil {
@@ -218,7 +218,7 @@ func TestSendImageUploadEndsOnReplacement(t *testing.T) {
 	}
 	original := dialCallPeer(t, ctx, url, "test-bot")
 	writeEventFrame(t, ctx, original, groupAtFrame)
-	event := receiveGroupAt(t, ctx, received)
+	event := receiveMessage(t, ctx, received)
 	completed := make(chan callResult, 1)
 	go func() {
 		result, err := event.SendImage(ctx, imageURL)

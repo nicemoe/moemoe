@@ -8,13 +8,13 @@ import (
 	"time"
 )
 
-func newSessionEvent(t *testing.T, server *Server) (*GroupAtMessage, context.Context) {
+func newSessionEvent(t *testing.T, server *Server) (*MessageEvent, context.Context) {
 	t.Helper()
 	ctx, cancel := context.WithCancelCause(context.Background())
 	conn := &connection{server: server, ctx: ctx, cancel: cancel}
 	t.Cleanup(func() { conn.end(ErrDisconnected) })
-	return &GroupAtMessage{conn: conn, Data: GroupMessage{
-		GroupOpenID: "group-test", Author: GroupMessageAuthor{ID: "sender-test", MemberOpenID: "member-test"},
+	return &MessageEvent{conn: conn, Data: MessageData{
+		GroupOpenID: "group-test", Author: MessageAuthor{ID: "sender-test", MemberOpenID: "member-test"},
 	}}, ctx
 }
 
@@ -27,8 +27,8 @@ func TestSessionCloseDrainsQueuedMessages(t *testing.T) {
 	for _, id := range []string{"first", "second"} {
 		reply := event.clone()
 		reply.Data.ID = id
-		if consumed, err := event.conn.deliverSession(reply); err != nil || !consumed {
-			t.Fatalf("等待前的消息未进入会话: consumed=%v err=%v", consumed, err)
+		if consumed := event.conn.deliverSession(reply); !consumed {
+			t.Fatal("等待前的消息未进入会话")
 		}
 	}
 	session.Close()
@@ -42,8 +42,8 @@ func TestSessionCloseDrainsQueuedMessages(t *testing.T) {
 	if _, err := session.Wait(ctx); !errors.Is(err, ErrSessionClosed) {
 		t.Fatalf("队列读完后应返回关闭错误: %v", err)
 	}
-	if consumed, err := event.conn.deliverSession(event); consumed || err != nil {
-		t.Fatalf("关闭后仍消费消息: consumed=%v err=%v", consumed, err)
+	if consumed := event.conn.deliverSession(event); consumed {
+		t.Fatal("关闭后仍消费消息")
 	}
 	if count := event.conn.server.sessionCount.Load(); count != 0 {
 		t.Fatalf("重复关闭后会话计数错误: %d", count)
@@ -62,8 +62,8 @@ func TestSessionTimeoutStartsAtEachWait(t *testing.T) {
 		<-time.After(35 * time.Millisecond)
 		reply := event.clone()
 		reply.Data.ID = id
-		if consumed, err := event.conn.deliverSession(reply); !consumed || err != nil {
-			t.Fatalf("会话在 Wait 以外提前超时: consumed=%v err=%v", consumed, err)
+		if consumed := event.conn.deliverSession(reply); !consumed {
+			t.Fatal("会话在 Wait 以外提前超时")
 		}
 		if got, err := session.Wait(ctx); err != nil || got.Data.ID != id {
 			t.Fatalf("重新等待未收到消息: %+v, %v", got, err)
@@ -75,7 +75,7 @@ func TestSessionTimeoutStartsAtEachWait(t *testing.T) {
 	if event.conn.server.sessionCount.Load() != 0 {
 		t.Fatal("超时未注销会话")
 	}
-	if consumed, _ := event.conn.deliverSession(event); consumed {
+	if consumed := event.conn.deliverSession(event); consumed {
 		t.Fatal("超时后的会话仍消费消息")
 	}
 }
@@ -158,7 +158,7 @@ func TestSessionLimitAndRegistration(t *testing.T) {
 	if _, err := event.Capture(canceled, "user", time.Minute, nil); !errors.Is(err, context.Canceled) {
 		t.Fatalf("已取消的 context 不应创建会话: %v", err)
 	}
-	if _, err := (&GroupAtMessage{}).Capture(ctx, "user", time.Minute, nil); !errors.Is(err, ErrDisconnected) {
+	if _, err := (&MessageEvent{}).Capture(ctx, "user", time.Minute, nil); !errors.Is(err, ErrDisconnected) {
 		t.Fatalf("未绑定连接的事件不应创建会话: %v", err)
 	}
 	var first *Session
@@ -182,6 +182,9 @@ func TestSessionLimitAndRegistration(t *testing.T) {
 	if count := server.sessionCount.Load(); count != 1 {
 		t.Fatalf("断线清理影响了其他连接: %d", count)
 	}
+	if _, err := event.Capture(ctx, "user", time.Minute, nil); !errors.Is(err, ErrDisconnected) {
+		t.Fatalf("断线后使用连接 context 创建会话丢失断线原因: %v", err)
+	}
 	if _, err := event.Capture(otherCtx, "user", time.Minute, nil); !errors.Is(err, ErrDisconnected) {
 		t.Fatalf("断开的旧事件仍可创建会话: %v", err)
 	}
@@ -199,7 +202,7 @@ func TestSessionConcurrentWaitersReceiveEachMessageOnce(t *testing.T) {
 	}
 	defer session.Close()
 	type outcome struct {
-		event *GroupAtMessage
+		event *MessageEvent
 		err   error
 	}
 	const count = 24
@@ -213,8 +216,8 @@ func TestSessionConcurrentWaitersReceiveEachMessageOnce(t *testing.T) {
 	for i := range count {
 		reply := event.clone()
 		reply.Data.ID = fmt.Sprint(i)
-		if consumed, err := event.conn.deliverSession(reply); !consumed || err != nil {
-			t.Fatalf("会话未接收消息: %v, %v", consumed, err)
+		if consumed := event.conn.deliverSession(reply); !consumed {
+			t.Fatal("会话未接收消息")
 		}
 	}
 	seen := make(map[string]bool)

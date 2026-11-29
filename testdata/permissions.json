@@ -1,0 +1,3203 @@
+{
+  "source": "Installed Python moemoe 0.0.8; local synthetic identifiers; no network",
+  "source_sha256": {
+    "event.py": "8288ec78d561f707ba40a20c5b01fc32297bf39581232367c7fef30d494ad9b5",
+    "command.py": "a06e2dd4b8c4ec2fd8edcaee0a08a18fedb409ce3e164767d169f56ba7d5dfee",
+    "app.py": "5bf0a03a534f32cd5b2fa43dde5a574f361b2bdb9467d0898a201cd3528b94ca",
+    "permission.py": "04f26d1dab611cde983d510b7b40ad23017f8a5a12f74f8cf95df47937d8e5f4"
+  },
+  "events": [
+    {
+      "name": "at-without-mention-0",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [],
+      "text": "/check",
+      "to_me": true,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "at-without-mention-1",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "sender-test"
+      ],
+      "text": "/check",
+      "to_me": true,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": true,
+        "group_superuser": true,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "at-without-mention-2",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "member-test",
+        "user-test"
+      ],
+      "text": "/check",
+      "to_me": true,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "at-unknown-bot-3",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": " <@!ABC123> /check ",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "",
+      "superusers": [],
+      "text": "/check",
+      "to_me": true,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "at-unknown-bot-4",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": " <@!ABC123> /check ",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "",
+      "superusers": [
+        "sender-test"
+      ],
+      "text": "/check",
+      "to_me": true,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": true,
+        "group_superuser": true,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "at-unknown-bot-5",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": " <@!ABC123> /check ",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "",
+      "superusers": [
+        "member-test",
+        "user-test"
+      ],
+      "text": "/check",
+      "to_me": true,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "ordinary-no-mention-6",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "ordinary-no-mention-7",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "sender-test"
+      ],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": true,
+        "group_superuser": true,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "ordinary-no-mention-8",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "member-test",
+        "user-test"
+      ],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "ordinary-mention-9",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": " <@bot-openid> /check ",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [],
+      "text": "/check",
+      "to_me": true,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "ordinary-mention-10",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": " <@bot-openid> /check ",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "sender-test"
+      ],
+      "text": "/check",
+      "to_me": true,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": true,
+        "group_superuser": true,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "ordinary-mention-11",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": " <@bot-openid> /check ",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "member-test",
+        "user-test"
+      ],
+      "text": "/check",
+      "to_me": true,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "ordinary-bang-mention-12",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check <@!bot-openid>",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [],
+      "text": "/check",
+      "to_me": true,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "ordinary-bang-mention-13",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check <@!bot-openid>",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "sender-test"
+      ],
+      "text": "/check",
+      "to_me": true,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": true,
+        "group_superuser": true,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "ordinary-bang-mention-14",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check <@!bot-openid>",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "member-test",
+        "user-test"
+      ],
+      "text": "/check",
+      "to_me": true,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "ordinary-other-mention-15",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "<@other> /check",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [],
+      "text": "<@other> /check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "ordinary-other-mention-16",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "<@other> /check",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "sender-test"
+      ],
+      "text": "<@other> /check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": true,
+        "group_superuser": true,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "ordinary-other-mention-17",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "<@other> /check",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "member-test",
+        "user-test"
+      ],
+      "text": "<@other> /check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "ordinary-unknown-bot-18",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "<@ABC123> /check",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "",
+      "superusers": [],
+      "text": "<@ABC123> /check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "ordinary-unknown-bot-19",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "<@ABC123> /check",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "",
+      "superusers": [
+        "sender-test"
+      ],
+      "text": "<@ABC123> /check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": true,
+        "group_superuser": true,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "ordinary-unknown-bot-20",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "<@ABC123> /check",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "",
+      "superusers": [
+        "member-test",
+        "user-test"
+      ],
+      "text": "<@ABC123> /check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "ordinary-nickname-21",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "萌萌，/check",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [],
+      "text": "萌萌，/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "ordinary-nickname-22",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "萌萌，/check",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "sender-test"
+      ],
+      "text": "萌萌，/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": true,
+        "group_superuser": true,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "ordinary-nickname-23",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "萌萌，/check",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "member-test",
+        "user-test"
+      ],
+      "text": "萌萌，/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "private-no-mention-24",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "C2C_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "user_openid": "sender-test"
+          }
+        }
+      },
+      "openid": "",
+      "superusers": [],
+      "text": "/check",
+      "to_me": true,
+      "is_group": false,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "users",
+        "sender-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": false,
+        "private": true,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": true
+      }
+    },
+    {
+      "name": "private-no-mention-25",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "C2C_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "user_openid": "sender-test"
+          }
+        }
+      },
+      "openid": "",
+      "superusers": [
+        "sender-test"
+      ],
+      "text": "/check",
+      "to_me": true,
+      "is_group": false,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "users",
+        "sender-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": false,
+        "private": true,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": true,
+        "group_superuser": false,
+        "private_superuser": true,
+        "manager": true,
+        "not_group": true
+      }
+    },
+    {
+      "name": "private-no-mention-26",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "C2C_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "user_openid": "sender-test"
+          }
+        }
+      },
+      "openid": "",
+      "superusers": [
+        "member-test",
+        "user-test"
+      ],
+      "text": "/check",
+      "to_me": true,
+      "is_group": false,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "users",
+        "sender-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": false,
+        "private": true,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": true
+      }
+    },
+    {
+      "name": "private-unknown-mention-27",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "C2C_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "<@ABC123> /check",
+          "author": {
+            "id": "sender-test"
+          }
+        }
+      },
+      "openid": "",
+      "superusers": [],
+      "text": "<@ABC123> /check",
+      "to_me": true,
+      "is_group": false,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "users",
+        "sender-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": false,
+        "private": true,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": true
+      }
+    },
+    {
+      "name": "private-unknown-mention-28",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "C2C_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "<@ABC123> /check",
+          "author": {
+            "id": "sender-test"
+          }
+        }
+      },
+      "openid": "",
+      "superusers": [
+        "sender-test"
+      ],
+      "text": "<@ABC123> /check",
+      "to_me": true,
+      "is_group": false,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "users",
+        "sender-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": false,
+        "private": true,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": true,
+        "group_superuser": false,
+        "private_superuser": true,
+        "manager": true,
+        "not_group": true
+      }
+    },
+    {
+      "name": "private-unknown-mention-29",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "C2C_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "<@ABC123> /check",
+          "author": {
+            "id": "sender-test"
+          }
+        }
+      },
+      "openid": "",
+      "superusers": [
+        "member-test",
+        "user-test"
+      ],
+      "text": "<@ABC123> /check",
+      "to_me": true,
+      "is_group": false,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "users",
+        "sender-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": false,
+        "private": true,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": true
+      }
+    },
+    {
+      "name": "owner-30",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "member_role": "owner"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "owner",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": true,
+        "group_admin": true,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "owner-31",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "member_role": "owner"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "sender-test"
+      ],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "owner",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": true,
+        "group_admin": true,
+        "superuser": true,
+        "group_superuser": true,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "owner-32",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "member_role": "owner"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "member-test",
+        "user-test"
+      ],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "owner",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": true,
+        "group_admin": true,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "admin-33",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "member_role": "admin"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "admin",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": true,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "admin-34",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "member_role": "admin"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "sender-test"
+      ],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "admin",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": true,
+        "superuser": true,
+        "group_superuser": true,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "admin-35",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "member_role": "admin"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "member-test",
+        "user-test"
+      ],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "admin",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": true,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "member-36",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "member_role": "member"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "member",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "member-37",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "member_role": "member"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "sender-test"
+      ],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "member",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": true,
+        "group_superuser": true,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "member-38",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "member_role": "member"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "member-test",
+        "user-test"
+      ],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "member",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "unknown-role-39",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "member_role": "moderator"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "moderator",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "unknown-role-40",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "member_role": "moderator"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "sender-test"
+      ],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "moderator",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": true,
+        "group_superuser": true,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "unknown-role-41",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "member_role": "moderator"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "member-test",
+        "user-test"
+      ],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "moderator",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "role-case-sensitive-42",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "member_role": "Admin"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "Admin",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "role-case-sensitive-43",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "member_role": "Admin"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "sender-test"
+      ],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "Admin",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": true,
+        "group_superuser": true,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "role-case-sensitive-44",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "member_role": "Admin"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "member-test",
+        "user-test"
+      ],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "Admin",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "wrong-role-field-45",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "role": "owner"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "wrong-role-field-46",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "role": "owner"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "sender-test"
+      ],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": true,
+        "group_superuser": true,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "wrong-role-field-47",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "role": "owner"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "member-test",
+        "user-test"
+      ],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "id-precedence-48",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "member_openid": "member-test",
+            "user_openid": "user-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "id-precedence-49",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "member_openid": "member-test",
+            "user_openid": "user-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "sender-test"
+      ],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": true,
+        "group_superuser": true,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "id-precedence-50",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "sender-test",
+            "member_openid": "member-test",
+            "user_openid": "user-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "member-test",
+        "user-test"
+      ],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "sender-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "member-precedence-51",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "",
+            "member_openid": "member-test",
+            "user_openid": "user-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "member-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "member-precedence-52",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "",
+            "member_openid": "member-test",
+            "user_openid": "user-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "sender-test"
+      ],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "member-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": false
+      }
+    },
+    {
+      "name": "member-precedence-53",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "",
+            "member_openid": "member-test",
+            "user_openid": "user-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "member-test",
+        "user-test"
+      ],
+      "text": "/check",
+      "to_me": false,
+      "is_group": true,
+      "role": "",
+      "user_openid": "member-test",
+      "scene": [
+        "groups",
+        "group-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": true,
+        "private": false,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": true,
+        "group_superuser": true,
+        "private_superuser": false,
+        "manager": true,
+        "not_group": false
+      }
+    },
+    {
+      "name": "user-fallback-54",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "C2C_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "",
+            "user_openid": "user-test"
+          }
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [],
+      "text": "/check",
+      "to_me": true,
+      "is_group": false,
+      "role": "",
+      "user_openid": "user-test",
+      "scene": [
+        "users",
+        "user-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": false,
+        "private": true,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": true
+      }
+    },
+    {
+      "name": "user-fallback-55",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "C2C_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "",
+            "user_openid": "user-test"
+          }
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "sender-test"
+      ],
+      "text": "/check",
+      "to_me": true,
+      "is_group": false,
+      "role": "",
+      "user_openid": "user-test",
+      "scene": [
+        "users",
+        "user-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": false,
+        "private": true,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": false,
+        "group_superuser": false,
+        "private_superuser": false,
+        "manager": false,
+        "not_group": true
+      }
+    },
+    {
+      "name": "user-fallback-56",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "C2C_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check",
+          "author": {
+            "id": "",
+            "user_openid": "user-test"
+          }
+        }
+      },
+      "openid": "bot-openid",
+      "superusers": [
+        "member-test",
+        "user-test"
+      ],
+      "text": "/check",
+      "to_me": true,
+      "is_group": false,
+      "role": "",
+      "user_openid": "user-test",
+      "scene": [
+        "users",
+        "user-test"
+      ],
+      "permissions": {
+        "everybody": true,
+        "nobody": false,
+        "group": false,
+        "private": true,
+        "group_owner": false,
+        "group_admin": false,
+        "superuser": true,
+        "group_superuser": false,
+        "private_superuser": true,
+        "manager": true,
+        "not_group": true
+      }
+    }
+  ],
+  "dispatch": [
+    {
+      "name": "at-default",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check raw",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：raw",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "executed": [
+        "raw"
+      ]
+    },
+    {
+      "name": "group-default-blocked",
+      "kind": "GROUP_MESSAGE_CREATE",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check raw",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [],
+      "executed": []
+    },
+    {
+      "name": "group-mentioned",
+      "kind": "GROUP_MESSAGE_CREATE",
+      "content": "<@!bot-openid> /check raw",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "<@!bot-openid> /check raw",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：raw",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "executed": [
+        "raw"
+      ]
+    },
+    {
+      "name": "nickname-not-mention",
+      "kind": "GROUP_MESSAGE_CREATE",
+      "content": "萌萌，/check",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "萌萌，/check",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [],
+      "executed": []
+    },
+    {
+      "name": "nickname-disabled-to-me",
+      "kind": "GROUP_MESSAGE_CREATE",
+      "content": "萌萌，/check",
+      "command_to_me": false,
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "萌萌，/check",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "executed": [
+        ""
+      ]
+    },
+    {
+      "name": "server-default-false",
+      "kind": "GROUP_MESSAGE_CREATE",
+      "default_to_me": false,
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check raw",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：raw",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "executed": [
+        "raw"
+      ]
+    },
+    {
+      "name": "command-override-true",
+      "kind": "GROUP_MESSAGE_CREATE",
+      "default_to_me": false,
+      "command_to_me": true,
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check raw",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [],
+      "executed": []
+    },
+    {
+      "name": "private-default",
+      "kind": "C2C_MESSAGE_CREATE",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "C2C_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check raw",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          }
+        }
+      },
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/users/sender-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：raw",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "executed": [
+        "raw"
+      ]
+    },
+    {
+      "name": "group-private-denied",
+      "permission": "private",
+      "denied": "仅限私聊",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check raw",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "仅限私聊",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "executed": []
+    },
+    {
+      "name": "private-group-denied",
+      "kind": "C2C_MESSAGE_CREATE",
+      "permission": "group",
+      "denied": "仅限群聊",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "C2C_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check raw",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          }
+        }
+      },
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/users/sender-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "仅限群聊",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "executed": []
+    },
+    {
+      "name": "nobody-silent",
+      "permission": "nobody",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check raw",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [],
+      "executed": []
+    },
+    {
+      "name": "nobody-empty-denied",
+      "permission": "nobody",
+      "denied": "",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check raw",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [],
+      "executed": []
+    },
+    {
+      "name": "nobody-custom-denied",
+      "permission": "nobody",
+      "denied": "无权限",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check raw",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "无权限",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "executed": []
+    },
+    {
+      "name": "to-me-before-permission",
+      "kind": "GROUP_MESSAGE_CREATE",
+      "permission": "nobody",
+      "denied": "无权限",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check raw",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [],
+      "executed": []
+    },
+    {
+      "name": "owner-passes-admin",
+      "permission": "group_admin",
+      "role": "owner",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check raw",
+          "author": {
+            "id": "sender-test",
+            "member_role": "owner"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：raw",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "executed": [
+        "raw"
+      ]
+    },
+    {
+      "name": "admin-passes-admin",
+      "permission": "group_admin",
+      "role": "admin",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check raw",
+          "author": {
+            "id": "sender-test",
+            "member_role": "admin"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：raw",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "executed": [
+        "raw"
+      ]
+    },
+    {
+      "name": "admin-fails-owner",
+      "permission": "group_owner",
+      "role": "admin",
+      "denied": "仅限群主",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check raw",
+          "author": {
+            "id": "sender-test",
+            "member_role": "admin"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "仅限群主",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "executed": []
+    },
+    {
+      "name": "superuser-present",
+      "permission": "superuser",
+      "superusers": [
+        "sender-test"
+      ],
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check raw",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：raw",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "executed": [
+        "raw"
+      ]
+    },
+    {
+      "name": "superuser-absent",
+      "permission": "superuser",
+      "superusers": [
+        "other-test"
+      ],
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check raw",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [],
+      "executed": []
+    },
+    {
+      "name": "group-superuser",
+      "permission": "group_superuser",
+      "superusers": [
+        "sender-test"
+      ],
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check raw",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：raw",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "executed": [
+        "raw"
+      ]
+    },
+    {
+      "name": "private-superuser",
+      "kind": "C2C_MESSAGE_CREATE",
+      "permission": "private_superuser",
+      "superusers": [
+        "sender-test"
+      ],
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "C2C_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/check raw",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          }
+        }
+      },
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/users/sender-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：raw",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "executed": [
+        "raw"
+      ]
+    },
+    {
+      "name": "alias-shares-denial",
+      "content": "/alias",
+      "permission": "nobody",
+      "denied": "无权限",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/alias",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "无权限",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "executed": []
+    },
+    {
+      "name": "dynamic-alias-shares-denial",
+      "content": "/dynamic",
+      "permission": "nobody",
+      "denied": "无权限",
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "/dynamic",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "无权限",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "executed": []
+    },
+    {
+      "name": "unknown-bot-group",
+      "kind": "GROUP_MESSAGE_CREATE",
+      "openid": "",
+      "content": "<@ABC123> /check",
+      "command_to_me": false,
+      "payload": {
+        "id": "event-test",
+        "op": 0,
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "<@ABC123> /check",
+          "author": {
+            "id": "sender-test",
+            "member_role": ""
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "calls": [],
+      "executed": []
+    }
+  ]
+}

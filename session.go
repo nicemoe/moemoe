@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"runtime/debug"
 	"slices"
 	"time"
@@ -18,53 +19,55 @@ var ErrTooManySessions = errors.New("会话数已达到 1000 个上限")
 const maxSessions = 1000
 
 type sessionKey struct {
-	scope   string
-	groupID string
-	userID  string
+	scope  string
+	kind   string
+	target string
+	userID string
 }
 
-// Session 接收原机器人连接、指定群及用户范围内的后续群 @ 消息。
+// Session 接收原机器人连接、指定群聊或私聊及用户范围内的后续消息。
 // 使用 Capture 创建；调用方应 defer Close，并向 Wait 传递当前操作的 context。
 type Session struct {
 	conn    *connection
 	key     sessionKey
 	owner   context.Context
 	timeout time.Duration
-	match   func(*GroupAtMessage) bool
+	match   func(*MessageEvent) bool
 
 	// 以下状态及所属连接的会话表由 conn.mu 保护。
-	queue     []*GroupAtMessage
+	queue     []*MessageEvent
 	changed   chan struct{}
 	closed    bool
 	stopOwner func() bool
 }
 
-// Capture 打开会话。scope 为 user 时只收本群同一用户，scene 时接收本群任意用户。
+// Capture 打开会话。scope 为 user 时只收同一场景内的同一用户，scene 时接收该场景任意用户。
+// 场景以群 openid 或私聊对方 openid 区分；群 @ 和普通群消息属于同一群聊场景。
 // timeout 显式指定每次 Wait 的时长，零或负数只允许读取已有消息；常用值为 time.Minute。
 // match 为 nil 时全收，否则在读取循环中同步判断，必须快速返回且不能调用接口或等待。
 // ctx 结束时关闭会话；回调中应传入回调的 ctx，使会话随回调结束而关闭。
-func (e *GroupAtMessage) Capture(ctx context.Context, scope string, timeout time.Duration, match func(*GroupAtMessage) bool) (*Session, error) {
+func (e *MessageEvent) Capture(ctx context.Context, scope string, timeout time.Duration, match func(*MessageEvent) bool) (*Session, error) {
 	if scope != "user" && scope != "scene" {
 		return nil, fmt.Errorf("会话 scope 必须为 user 或 scene，实际为 %q", scope)
 	}
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
-	c := e.conn
-	if c == nil {
+	if e == nil || e.conn == nil {
 		return nil, ErrDisconnected
 	}
+	c := e.conn
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.endErr != nil {
 		return nil, c.endErr
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
 	if c.server.sessionCount.Add(1) > maxSessions {
 		c.server.sessionCount.Add(-1)
 		return nil, ErrTooManySessions
 	}
 	session := &Session{
-		conn: c, key: groupSessionKey(e, scope), owner: ctx, timeout: timeout,
+		conn: c, key: messageSessionKey(e, scope), owner: ctx, timeout: timeout,
 		match: match, changed: make(chan struct{}),
 	}
 	if c.sessions == nil {
@@ -78,7 +81,7 @@ func (e *GroupAtMessage) Capture(ctx context.Context, scope string, timeout time
 // PromptText 先打开会话，再发送文本问题并等待一条回复，结束时关闭会话。
 // scope、timeout 和 match 含义同 Capture；timeout 从文本发送成功后的 Wait 开始计算。
 // 提问失败直接返回发送错误，发送回执到达前收到的匹配消息会排队保留。
-func (e *GroupAtMessage) PromptText(ctx context.Context, text, scope string, timeout time.Duration, match func(*GroupAtMessage) bool) (*GroupAtMessage, error) {
+func (e *MessageEvent) PromptText(ctx context.Context, text, scope string, timeout time.Duration, match func(*MessageEvent) bool) (*MessageEvent, error) {
 	session, err := e.Capture(ctx, scope, timeout, match)
 	if err != nil {
 		return nil, err
@@ -93,7 +96,7 @@ func (e *GroupAtMessage) PromptText(ctx context.Context, text, scope string, tim
 // Wait 按到达顺序取下一条消息，每次调用重新计算 timeout。
 // 超时返回 context.DeadlineExceeded，取消返回 context 错误，并关闭会话。
 // ctx 和原连接仍有效时，主动 Close 后可读完已接收的消息；断线返回 ErrDisconnected 原因。
-func (s *Session) Wait(ctx context.Context) (*GroupAtMessage, error) {
+func (s *Session) Wait(ctx context.Context) (*MessageEvent, error) {
 	waitCtx, cancel := context.WithTimeout(ctx, s.timeout)
 	defer cancel()
 	for {
@@ -171,53 +174,89 @@ func (s *Session) closeLocked() {
 }
 
 // 会话键、优先顺序及排队语义依据 Python moemoe 0.0.8 的 session.py，许可证见 LICENSE.moemoe。
-func groupSessionKey(event *GroupAtMessage, scope string) sessionKey {
-	key := sessionKey{scope: scope, groupID: event.Data.GroupOpenID}
+func messageSessionKey(event *MessageEvent, scope string) sessionKey {
+	kind, target := event.scene()
+	key := sessionKey{scope: scope, kind: kind, target: target}
 	if scope == "user" {
 		key.userID = event.UserOpenID()
 	}
 	return key
 }
 
-func (c *connection) deliverSession(event *GroupAtMessage) (bool, error) {
-	for _, scope := range []string{"user", "scene"} {
-		c.mu.Lock()
-		sessions := slices.Clone(c.sessions[groupSessionKey(event, scope)])
-		c.mu.Unlock()
-		for _, session := range sessions {
-			c.mu.Lock()
-			closed := session.closed || session.owner.Err() != nil || c.endErr != nil
-			c.mu.Unlock()
-			if closed {
-				continue
-			}
-			candidate := event.clone()
-			matched, err := session.matches(candidate)
-			if err != nil {
-				return false, err
-			}
-			if !matched {
-				continue
-			}
-			c.mu.Lock()
-			if !session.closed && session.owner.Err() == nil && c.endErr == nil {
-				session.queue = append(session.queue, candidate)
-				close(session.changed)
-				session.changed = make(chan struct{})
-				c.mu.Unlock()
-				return true, nil
-			}
-			c.mu.Unlock()
-		}
-	}
-	return false, nil
+func (s *Session) deliverLocked(event *MessageEvent) {
+	s.queue = append(s.queue, event)
+	close(s.changed)
+	s.changed = make(chan struct{})
 }
 
-func (s *Session) matches(event *GroupAtMessage) (matched bool, err error) {
+func (c *connection) deliverSession(event *MessageEvent) bool {
+	c.mu.Lock()
+	if len(c.sessions) == 0 {
+		c.mu.Unlock()
+		return false
+	}
+	kind, target := event.scene()
+	userSessions := slices.Clone(c.sessions[sessionKey{scope: "user", kind: kind, target: target, userID: event.UserOpenID()}])
+	c.mu.Unlock()
+
+	for _, session := range userSessions {
+		if session.tryDeliver(event) {
+			return true
+		}
+	}
+
+	c.mu.Lock()
+	sceneSessions := slices.Clone(c.sessions[sessionKey{scope: "scene", kind: kind, target: target}])
+	c.mu.Unlock()
+
+	for _, session := range sceneSessions {
+		if session.tryDeliver(event) {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *Session) tryDeliver(event *MessageEvent) bool {
+	c := s.conn
+	if s.match == nil {
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		if s.closed || s.owner.Err() != nil {
+			return false
+		}
+		event.Bot.Ready = slices.Clone(event.Bot.Ready)
+		s.deliverLocked(event)
+		return true
+	}
+	c.mu.Lock()
+	active := !s.closed && s.owner.Err() == nil
+	c.mu.Unlock()
+	if !active {
+		return false
+	}
+	candidate := event.clone()
+	matched, panicked := s.matches(candidate)
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if panicked {
+		s.closeLocked()
+		return true
+	}
+	if !matched || s.closed || s.owner.Err() != nil {
+		return false
+	}
+	s.deliverLocked(candidate)
+	return true
+}
+
+func (s *Session) matches(event *MessageEvent) (matched, panicked bool) {
 	defer func() {
 		if value := recover(); value != nil {
-			err = fmt.Errorf("会话匹配回调 panic: %v\n%s", value, debug.Stack())
+			slog.Error(fmt.Sprintf("[Bot %s] Session match %s panicked: %v\n%s",
+				s.conn.id, eventLogID(event), value, debug.Stack()))
+			panicked = true
 		}
 	}()
-	return s.match == nil || s.match(event), nil
+	return s.match(event), false
 }

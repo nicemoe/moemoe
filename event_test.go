@@ -24,9 +24,9 @@ const readyFrame = `{"type":"robot","event":"ready","data":{"bot":"test-bot","ap
 
 func TestGroupAtMessageKeepsPayloadAndCallsOnReceivingConnection(t *testing.T) {
 	backend, url, ctx := newCallServer(t)
-	received := make(chan *moemoe.GroupAtMessage, 2)
+	received := make(chan *moemoe.MessageEvent, 2)
 	completed := make(chan callResult, 1)
-	if err := backend.OnGroupAtMessage(func(ctx context.Context, event *moemoe.GroupAtMessage) error {
+	if err := backend.OnGroupAtMessage(func(ctx context.Context, event *moemoe.MessageEvent) error {
 		received <- event
 		if event.ID == "event-second" {
 			return nil
@@ -42,7 +42,7 @@ func TestGroupAtMessageKeepsPayloadAndCallsOnReceivingConnection(t *testing.T) {
 	writeEventFrame(t, ctx, peer, groupAtFrame)
 	call := peer.nextCall(t, ctx)
 
-	first := receiveGroupAt(t, ctx, received)
+	first := receiveMessage(t, ctx, received)
 	if first.Bot.ID != "test-bot" || first.Bot.AppID != "event-app" ||
 		first.Bot.Name != "测试机器人" || first.Bot.OpenID != "bot-openid" {
 		t.Fatalf("机器人身份不符: %+v", first.Bot)
@@ -73,7 +73,7 @@ func TestGroupAtMessageKeepsPayloadAndCallsOnReceivingConnection(t *testing.T) {
 	// 第一条回调仍在等回执时，读取循环必须能处理状态和下一条事件。
 	writeEventFrame(t, ctx, peer, strings.Replace(readyFrame, "测试机器人", "更新名称", 1))
 	writeEventFrame(t, ctx, peer, strings.Replace(groupAtFrame, "event-test", "event-second", 1))
-	second := receiveGroupAt(t, ctx, received)
+	second := receiveMessage(t, ctx, received)
 	if second.Bot.Name != "更新名称" || first.Bot.Name != "测试机器人" {
 		t.Fatal("ready 更新未生效，或改变了已交给回调的快照")
 	}
@@ -88,8 +88,8 @@ func TestGroupAtMessageKeepsPayloadAndCallsOnReceivingConnection(t *testing.T) {
 
 func TestGroupAtMessageCanPrecedeReady(t *testing.T) {
 	backend, url, ctx := newCallServer(t)
-	received := make(chan *moemoe.GroupAtMessage, 2)
-	if err := backend.OnGroupAtMessage(func(_ context.Context, event *moemoe.GroupAtMessage) error {
+	received := make(chan *moemoe.MessageEvent, 2)
+	if err := backend.OnGroupAtMessage(func(_ context.Context, event *moemoe.MessageEvent) error {
 		received <- event
 		return nil
 	}); err != nil {
@@ -99,7 +99,7 @@ func TestGroupAtMessageCanPrecedeReady(t *testing.T) {
 	frame := strings.Replace(groupAtFrame, `"s":42,`, "", 1)
 	frame = strings.Replace(frame, `"id":"sender-test",`, "", 1)
 	writeEventFrame(t, ctx, peer, frame)
-	event := receiveGroupAt(t, ctx, received)
+	event := receiveMessage(t, ctx, received)
 	if event.Bot.ID != "test-bot" || event.Bot.AppID != "event-app" ||
 		event.Bot.Ready != nil || event.Bot.OpenID != "" || event.Seq != nil ||
 		event.Data.Author.ID != "" || event.Data.Author.MemberOpenID != "member-test" {
@@ -108,7 +108,7 @@ func TestGroupAtMessageCanPrecedeReady(t *testing.T) {
 
 	writeEventFrame(t, ctx, peer, readyFrame)
 	writeEventFrame(t, ctx, peer, groupAtFrame)
-	after := receiveGroupAt(t, ctx, received)
+	after := receiveMessage(t, ctx, received)
 	if after.Bot.OpenID != "bot-openid" || event.Bot.OpenID != "" || event.Bot.Ready != nil {
 		t.Fatal("状态更新应体现在后续事件的身份快照中")
 	}
@@ -119,7 +119,7 @@ func TestGroupAtCallbackEndsWithItsConnection(t *testing.T) {
 		t.Run(action, func(t *testing.T) {
 			backend, url, ctx := newCallServer(t)
 			type runningEvent struct {
-				event *moemoe.GroupAtMessage
+				event *moemoe.MessageEvent
 				ctx   context.Context
 			}
 			started := make(chan runningEvent, 1)
@@ -127,7 +127,7 @@ func TestGroupAtCallbackEndsWithItsConnection(t *testing.T) {
 			finished := make(chan struct{})
 			release := make(chan struct{}, 1)
 			defer close(release)
-			if err := backend.OnGroupAtMessage(func(callbackCtx context.Context, event *moemoe.GroupAtMessage) error {
+			if err := backend.OnGroupAtMessage(func(callbackCtx context.Context, event *moemoe.MessageEvent) error {
 				started <- runningEvent{event, callbackCtx}
 				<-callbackCtx.Done()
 				canceled <- context.Cause(callbackCtx)
@@ -224,11 +224,16 @@ func TestInvalidEventEndsPendingCalls(t *testing.T) {
 		{"null data", `{"type":"event","app_id":"test-app","payload":{"t":"GROUP_AT_MESSAGE_CREATE","d":null}}`, " d"},
 		{"message without ID", strings.Replace(groupAtFrame, `"id":"message-test",`, "", 1), "id"},
 		{"invalid content", strings.Replace(groupAtFrame, `"content":" <@bot-openid> /ping "`, `"content":123`, 1), "content"},
+		{"ordinary group without group ID", `{"type":"event","app_id":"test-app","payload":{"t":"GROUP_MESSAGE_CREATE","d":{"id":"message-test","author":{"id":"sender-test"}}}}`, "group_openid"},
+		{"private without author", `{"type":"event","app_id":"test-app","payload":{"t":"C2C_MESSAGE_CREATE","d":{"id":"message-test"}}}`, "发送者"},
+		{"private without ID", `{"type":"event","app_id":"test-app","payload":{"t":"C2C_MESSAGE_CREATE","d":{"author":{"user_openid":"sender-test"}}}}`, "id"},
+		{"invalid user openid", `{"type":"event","app_id":"test-app","payload":{"t":"C2C_MESSAGE_CREATE","d":{"id":"message-test","author":{"user_openid":123}}}}`, "user_openid"},
+		{"invalid member role", strings.Replace(groupAtFrame, `"member_openid":"member-test"`, `"member_role":123,"member_openid":"member-test"`, 1), "member_role"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			backend, url, ctx := newCallServer(t)
-			received := make(chan *moemoe.GroupAtMessage, 1)
-			if err := backend.OnGroupAtMessage(func(_ context.Context, event *moemoe.GroupAtMessage) error {
+			received := make(chan *moemoe.MessageEvent, 1)
+			if err := backend.OnMessage(func(_ context.Context, event *moemoe.MessageEvent) error {
 				received <- event
 				return nil
 			}); err != nil {
@@ -262,12 +267,12 @@ func TestGroupAtCallbackFailuresAreReported(t *testing.T) {
 
 	backend, url, ctx := newCallServer(t)
 	called := make(chan struct{}, 2)
-	for _, handler := range []func(context.Context, *moemoe.GroupAtMessage) error{
-		func(context.Context, *moemoe.GroupAtMessage) error {
+	for _, handler := range []func(context.Context, *moemoe.MessageEvent) error{
+		func(context.Context, *moemoe.MessageEvent) error {
 			called <- struct{}{}
 			return errors.New("test-handler-error")
 		},
-		func(context.Context, *moemoe.GroupAtMessage) error {
+		func(context.Context, *moemoe.MessageEvent) error {
 			called <- struct{}{}
 			panic("test-handler-panic")
 		},
@@ -295,10 +300,99 @@ func TestGroupAtCallbackFailuresAreReported(t *testing.T) {
 		t.Fatal(err)
 	}
 	output := logs.String()
-	if strings.Count(output, `"error":"test-handler-error"`) != 1 ||
-		strings.Count(output, `"panic":"test-handler-panic"`) != 1 ||
-		!strings.Contains(output, `"stack":`) {
+	if strings.Count(output, "handler failed: test-handler-error") != 1 ||
+		strings.Count(output, "handler panicked: test-handler-panic") != 1 ||
+		!strings.Contains(output, "goroutine ") {
 		t.Fatalf("回调失败未各记录一次错误及 panic 堆栈: %s", output)
+	}
+	// 验证错误/panic 日志中的 message_id 与消息接收日志使用的 8 位转换后 ID 一致，不输出原始长 ID。
+	var recvID string
+	var matchedFail, matchedPanic bool
+	for _, line := range strings.Split(strings.TrimSpace(output), "\n") {
+		var entry struct {
+			Msg string `json:"msg"`
+		}
+		if json.Unmarshal([]byte(line), &entry) != nil {
+			continue
+		}
+		if idx := strings.Index(entry.Msg, "Message "); idx >= 0 {
+			fields := strings.Fields(entry.Msg[idx+len("Message "):])
+			if len(fields) > 0 {
+				if strings.Contains(entry.Msg, "handler failed:") {
+					matchedFail = true
+					if len(fields[0]) != 8 || fields[0] != recvID {
+						t.Fatalf("错误日志摘要 %q 与接收日志摘要 %q 不一致:\n%s", fields[0], recvID, output)
+					}
+				} else if strings.Contains(entry.Msg, "handler panicked:") {
+					matchedPanic = true
+					if len(fields[0]) != 8 || fields[0] != recvID {
+						t.Fatalf("panic 日志摘要 %q 与接收日志摘要 %q 不一致:\n%s", fields[0], recvID, output)
+					}
+				} else if recvID == "" {
+					recvID = fields[0]
+				}
+			}
+		}
+	}
+	if len(recvID) != 8 || !matchedFail || !matchedPanic {
+		t.Fatalf("未在日志中解析到一致的 8 位消息摘要 ID (recv=%q fail=%v panic=%v):\n%s", recvID, matchedFail, matchedPanic, output)
+	}
+}
+
+func TestQuotedAndAttachmentsReadFromEvent(t *testing.T) {
+	backend, url, ctx := newCallServer(t)
+	received := make(chan *moemoe.MessageEvent, 4)
+	if err := backend.OnMessage(func(_ context.Context, event *moemoe.MessageEvent) error {
+		received <- event
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	peer := dialCallPeer(t, ctx, url, "test-bot")
+
+	// 1. 携带 message_scene.ext、msg_elements 与 attachments 的引用消息。
+	quotedFrame := `{"type":"event","app_id":"event-app","payload":{"id":"ev-q1","t":"GROUP_AT_MESSAGE_CREATE","d":{"id":"msg-q1","group_openid":"group-test","content":"/识别","author":{"member_openid":"sender-test"},"attachments":[{"url":"multimedia.nt.qq.com.cn/cur.png","content_type":"image/png","filename":"cur.png"}],"message_scene":{"ext":["msg_idx=REFIDX_cur","ref_msg_idx=REFIDX_target"]},"msg_elements":[{"msg_idx":"REFIDX_other","content":"不该选中"},{"msg_idx":"REFIDX_target","content":"原来那句","attachments":[{"url":"https://img.example.com/q.jpg","content_type":"image/jpeg"}]}]}}}`
+	writeEventFrame(t, ctx, peer, quotedFrame)
+	ev := receiveMessage(t, ctx, received)
+	if ev.MsgIdx() != "REFIDX_cur" || ev.RefMsgIdx() != "REFIDX_target" {
+		t.Fatalf("引用索引提取不符: msg=%q ref=%q", ev.MsgIdx(), ev.RefMsgIdx())
+	}
+	if len(ev.Data.Attachments) != 1 || ev.Data.Attachments[0].URL != "multimedia.nt.qq.com.cn/cur.png" || ev.Data.Attachments[0].ContentType != "image/png" {
+		t.Fatalf("当前消息附件不符: %+v", ev.Data.Attachments)
+	}
+	quoted := ev.Quoted()
+	if quoted == nil {
+		t.Fatal("未读取到被引用消息")
+	}
+	var qObj struct {
+		Content     string                     `json:"content"`
+		Attachments []moemoe.MessageAttachment `json:"attachments"`
+	}
+	if err := json.Unmarshal(quoted, &qObj); err != nil {
+		t.Fatal(err)
+	}
+	if qObj.Content != "原来那句" || len(qObj.Attachments) != 1 || qObj.Attachments[0].URL != "https://img.example.com/q.jpg" {
+		t.Fatalf("被引用消息原文不符: %s", quoted)
+	}
+	// 修改返回的副本不影响后续读取。
+	quoted[0] = 'X'
+	if fresh := ev.Quoted(); len(fresh) == 0 || fresh[0] != '{' {
+		t.Fatalf("Quoted 未返回独立副本: %s", fresh)
+	}
+
+	// 2. ref_msg_idx 未命中 msg_elements 时返回 nil，不误选其它条目。
+	unmatchedFrame := `{"type":"event","app_id":"event-app","payload":{"id":"ev-q2","t":"GROUP_AT_MESSAGE_CREATE","d":{"id":"msg-q2","group_openid":"group-test","content":"/识别","author":{"member_openid":"sender-test"},"message_scene":{"ext":["ref_msg_idx=REFIDX_missing"]},"msg_elements":[{"msg_idx":"REFIDX_other","content":"别的"}]}}}`
+	writeEventFrame(t, ctx, peer, unmatchedFrame)
+	ev2 := receiveMessage(t, ctx, received)
+	if ev2.Quoted() != nil {
+		t.Fatalf("未命中索引时 Quoted 应为 nil: %s", ev2.Quoted())
+	}
+
+	// 3. 无 message_scene 时返回空索引与 nil。
+	writeEventFrame(t, ctx, peer, groupAtFrame)
+	ev3 := receiveMessage(t, ctx, received)
+	if ev3.MsgIdx() != "" || ev3.RefMsgIdx() != "" || ev3.Quoted() != nil {
+		t.Fatalf("无引用场景应返回空值: msg=%q ref=%q quoted=%s", ev3.MsgIdx(), ev3.RefMsgIdx(), ev3.Quoted())
 	}
 }
 
@@ -309,13 +403,13 @@ func writeEventFrame(t *testing.T, ctx context.Context, peer callPeer, frame str
 	}
 }
 
-func receiveGroupAt(t *testing.T, ctx context.Context, received <-chan *moemoe.GroupAtMessage) *moemoe.GroupAtMessage {
+func receiveMessage(t *testing.T, ctx context.Context, received <-chan *moemoe.MessageEvent) *moemoe.MessageEvent {
 	t.Helper()
 	select {
 	case event := <-received:
 		return event
 	case <-ctx.Done():
-		t.Fatal("未收到群 @ 消息回调")
+		t.Fatal("未收到消息回调")
 		return nil
 	}
 }

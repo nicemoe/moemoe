@@ -33,7 +33,7 @@ func TestSendMarkdownRequestAndResult(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			backend, url, ctx := newCallServer(t)
 			completed := make(chan callResult, 1)
-			if err := backend.OnGroupAtMessage(func(ctx context.Context, event *moemoe.GroupAtMessage) error {
+			if err := backend.OnGroupAtMessage(func(ctx context.Context, event *moemoe.MessageEvent) error {
 				result, err := event.SendMarkdown(ctx, tc.markdown)
 				completed <- callResult{result: result, err: err}
 				return nil
@@ -118,8 +118,8 @@ func TestSendMarkdownRequestAndResult(t *testing.T) {
 
 func TestSendMarkdownUsesEventConnection(t *testing.T) {
 	backend, url, ctx := newCallServer(t)
-	received := make(chan *moemoe.GroupAtMessage, 1)
-	if err := backend.OnGroupAtMessage(func(_ context.Context, event *moemoe.GroupAtMessage) error {
+	received := make(chan *moemoe.MessageEvent, 1)
+	if err := backend.OnGroupAtMessage(func(_ context.Context, event *moemoe.MessageEvent) error {
 		received <- event
 		return nil
 	}); err != nil {
@@ -127,7 +127,7 @@ func TestSendMarkdownUsesEventConnection(t *testing.T) {
 	}
 	original := dialCallPeer(t, ctx, url, "test-bot")
 	writeEventFrame(t, ctx, original, groupAtFrame)
-	event := receiveGroupAt(t, ctx, received)
+	event := receiveMessage(t, ctx, received)
 	replacement := dialCallPeer(t, ctx, url, "test-bot")
 	if _, err := event.SendMarkdown(ctx, moemoe.Markdown{Content: "**旧事件**"}); !errors.Is(err, moemoe.ErrDisconnected) {
 		t.Fatalf("旧事件应返回原连接的断线错误: %v", err)

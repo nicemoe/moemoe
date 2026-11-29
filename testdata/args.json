@@ -1,0 +1,2453 @@
+{
+  "source": "Python moemoe 0.0.8 Args and shlex.split; syntax_error records the strict shlex error before Args falls back",
+  "python_version": "3.11.17",
+  "source_sha256": {
+    "moemoe/command.py": "a06e2dd4b8c4ec2fd8edcaee0a08a18fedb409ce3e164767d169f56ba7d5dfee",
+    "shlex.py": "42ab6060f316e121e374e6621d8c1c98b8db323903c3df289a810c45a8ae46a7"
+  },
+  "cases": [
+    {
+      "name": "empty",
+      "input": "",
+      "raw": "",
+      "parts": [],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": null
+        },
+        {
+          "index": 1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": null
+        },
+        {
+          "index": 1,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": ""
+        },
+        {
+          "start": 0,
+          "value": ""
+        },
+        {
+          "start": 1,
+          "value": ""
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "whitespace",
+      "input": " \t\r\n　\u001c",
+      "raw": "",
+      "parts": [],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": null
+        },
+        {
+          "index": 1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": null
+        },
+        {
+          "index": 1,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": ""
+        },
+        {
+          "start": 0,
+          "value": ""
+        },
+        {
+          "start": 1,
+          "value": ""
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "words",
+      "input": " one  two\tthree\r\nfour ",
+      "raw": "one  two\tthree\r\nfour",
+      "parts": [
+        "one",
+        "two",
+        "three",
+        "four"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "one"
+        },
+        {
+          "index": 1,
+          "value": "two"
+        },
+        {
+          "index": 4,
+          "value": null
+        },
+        {
+          "index": 5,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "one  two\tthree\r\nfour"
+        },
+        {
+          "start": 0,
+          "value": "one  two\tthree\r\nfour"
+        },
+        {
+          "start": 1,
+          "value": "two three four"
+        },
+        {
+          "start": 2,
+          "value": "three four"
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "double-quotes",
+      "input": "\"张 三\" 华山",
+      "raw": "\"张 三\" 华山",
+      "parts": [
+        "张 三",
+        "华山"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "张 三"
+        },
+        {
+          "index": 1,
+          "value": "华山"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "\"张 三\" 华山"
+        },
+        {
+          "start": 0,
+          "value": "\"张 三\" 华山"
+        },
+        {
+          "start": 1,
+          "value": "华山"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "single-quotes",
+      "input": "'a b' c",
+      "raw": "'a b' c",
+      "parts": [
+        "a b",
+        "c"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "a b"
+        },
+        {
+          "index": 1,
+          "value": "c"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "'a b' c"
+        },
+        {
+          "start": 0,
+          "value": "'a b' c"
+        },
+        {
+          "start": 1,
+          "value": "c"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "empty-double",
+      "input": "\"\"",
+      "raw": "\"\"",
+      "parts": [
+        ""
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "value": null
+        },
+        {
+          "index": 1,
+          "value": null
+        },
+        {
+          "index": 2,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "\"\""
+        },
+        {
+          "start": 0,
+          "value": "\"\""
+        },
+        {
+          "start": 1,
+          "value": ""
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "empty-single",
+      "input": "''",
+      "raw": "''",
+      "parts": [
+        ""
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "value": null
+        },
+        {
+          "index": 1,
+          "value": null
+        },
+        {
+          "index": 2,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "''"
+        },
+        {
+          "start": 0,
+          "value": "''"
+        },
+        {
+          "start": 1,
+          "value": ""
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "empty-between",
+      "input": "first \"\" last",
+      "raw": "first \"\" last",
+      "parts": [
+        "first",
+        "",
+        "last"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "first"
+        },
+        {
+          "index": 1,
+          "value": ""
+        },
+        {
+          "index": 3,
+          "value": null
+        },
+        {
+          "index": 4,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "first \"\" last"
+        },
+        {
+          "start": 0,
+          "value": "first \"\" last"
+        },
+        {
+          "start": 1,
+          "value": " last"
+        },
+        {
+          "start": 2,
+          "value": "last"
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "adjacent-empty",
+      "input": "\"\"'' tail",
+      "raw": "\"\"'' tail",
+      "parts": [
+        "",
+        "tail"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": ""
+        },
+        {
+          "index": 1,
+          "value": "tail"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "\"\"'' tail"
+        },
+        {
+          "start": 0,
+          "value": "\"\"'' tail"
+        },
+        {
+          "start": 1,
+          "value": "tail"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "concatenated",
+      "input": "pre\"a b\"' c'post end",
+      "raw": "pre\"a b\"' c'post end",
+      "parts": [
+        "prea b cpost",
+        "end"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "prea b cpost"
+        },
+        {
+          "index": 1,
+          "value": "end"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "pre\"a b\"' c'post end"
+        },
+        {
+          "start": 0,
+          "value": "pre\"a b\"' c'post end"
+        },
+        {
+          "start": 1,
+          "value": "end"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "double-in-single",
+      "input": "'a\"b c' tail",
+      "raw": "'a\"b c' tail",
+      "parts": [
+        "a\"b c",
+        "tail"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "a\"b c"
+        },
+        {
+          "index": 1,
+          "value": "tail"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "'a\"b c' tail"
+        },
+        {
+          "start": 0,
+          "value": "'a\"b c' tail"
+        },
+        {
+          "start": 1,
+          "value": "tail"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "single-in-double",
+      "input": "\"a'b c\" tail",
+      "raw": "\"a'b c\" tail",
+      "parts": [
+        "a'b c",
+        "tail"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "a'b c"
+        },
+        {
+          "index": 1,
+          "value": "tail"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "\"a'b c\" tail"
+        },
+        {
+          "start": 0,
+          "value": "\"a'b c\" tail"
+        },
+        {
+          "start": 1,
+          "value": "tail"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "escaped-space",
+      "input": "a\\ b c",
+      "raw": "a\\ b c",
+      "parts": [
+        "a b",
+        "c"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "a b"
+        },
+        {
+          "index": 1,
+          "value": "c"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "a\\ b c"
+        },
+        {
+          "start": 0,
+          "value": "a\\ b c"
+        },
+        {
+          "start": 1,
+          "value": "c"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "escaped-quote",
+      "input": "a\\\"b c",
+      "raw": "a\\\"b c",
+      "parts": [
+        "a\"b",
+        "c"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "a\"b"
+        },
+        {
+          "index": 1,
+          "value": "c"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "a\\\"b c"
+        },
+        {
+          "start": 0,
+          "value": "a\\\"b c"
+        },
+        {
+          "start": 1,
+          "value": "c"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "escaped-single-quote",
+      "input": "a\\'b c",
+      "raw": "a\\'b c",
+      "parts": [
+        "a'b",
+        "c"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "a'b"
+        },
+        {
+          "index": 1,
+          "value": "c"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "a\\'b c"
+        },
+        {
+          "start": 0,
+          "value": "a\\'b c"
+        },
+        {
+          "start": 1,
+          "value": "c"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "escaped-backslash",
+      "input": "a\\\\b c",
+      "raw": "a\\\\b c",
+      "parts": [
+        "a\\b",
+        "c"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "a\\b"
+        },
+        {
+          "index": 1,
+          "value": "c"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "a\\\\b c"
+        },
+        {
+          "start": 0,
+          "value": "a\\\\b c"
+        },
+        {
+          "start": 1,
+          "value": "c"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "escaped-double-quote-inside",
+      "input": "\"a\\\"b\" tail",
+      "raw": "\"a\\\"b\" tail",
+      "parts": [
+        "a\"b",
+        "tail"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "a\"b"
+        },
+        {
+          "index": 1,
+          "value": "tail"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "\"a\\\"b\" tail"
+        },
+        {
+          "start": 0,
+          "value": "\"a\\\"b\" tail"
+        },
+        {
+          "start": 1,
+          "value": "tail"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "escaped-backslash-inside",
+      "input": "\"a\\\\b\" tail",
+      "raw": "\"a\\\\b\" tail",
+      "parts": [
+        "a\\b",
+        "tail"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "a\\b"
+        },
+        {
+          "index": 1,
+          "value": "tail"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "\"a\\\\b\" tail"
+        },
+        {
+          "start": 0,
+          "value": "\"a\\\\b\" tail"
+        },
+        {
+          "start": 1,
+          "value": "tail"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "literal-escape-in-double",
+      "input": "\"a\\nb\\tc\\$HOME\\`cmd`\" tail",
+      "raw": "\"a\\nb\\tc\\$HOME\\`cmd`\" tail",
+      "parts": [
+        "a\\nb\\tc\\$HOME\\`cmd`",
+        "tail"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "a\\nb\\tc\\$HOME\\`cmd`"
+        },
+        {
+          "index": 1,
+          "value": "tail"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "\"a\\nb\\tc\\$HOME\\`cmd`\" tail"
+        },
+        {
+          "start": 0,
+          "value": "\"a\\nb\\tc\\$HOME\\`cmd`\" tail"
+        },
+        {
+          "start": 1,
+          "value": "tail"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "literal-backslash-in-single",
+      "input": "'a\\nb\\\\c' tail",
+      "raw": "'a\\nb\\\\c' tail",
+      "parts": [
+        "a\\nb\\\\c",
+        "tail"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "a\\nb\\\\c"
+        },
+        {
+          "index": 1,
+          "value": "tail"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "'a\\nb\\\\c' tail"
+        },
+        {
+          "start": 0,
+          "value": "'a\\nb\\\\c' tail"
+        },
+        {
+          "start": 1,
+          "value": "tail"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "escaped-unicode",
+      "input": "\\萌 \\🦄 \"\\萌\"",
+      "raw": "\\萌 \\🦄 \"\\萌\"",
+      "parts": [
+        "萌",
+        "🦄",
+        "\\萌"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "萌"
+        },
+        {
+          "index": 1,
+          "value": "🦄"
+        },
+        {
+          "index": 3,
+          "value": null
+        },
+        {
+          "index": 4,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "\\萌 \\🦄 \"\\萌\""
+        },
+        {
+          "start": 0,
+          "value": "\\萌 \\🦄 \"\\萌\""
+        },
+        {
+          "start": 1,
+          "value": "🦄 \\萌"
+        },
+        {
+          "start": 2,
+          "value": "\\萌"
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "quoted-newline",
+      "input": "\"first\n  second\" tail",
+      "raw": "\"first\n  second\" tail",
+      "parts": [
+        "first\n  second",
+        "tail"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "first\n  second"
+        },
+        {
+          "index": 1,
+          "value": "tail"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "\"first\n  second\" tail"
+        },
+        {
+          "start": 0,
+          "value": "\"first\n  second\" tail"
+        },
+        {
+          "start": 1,
+          "value": "tail"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "escaped-newline",
+      "input": "first\\\nsecond tail",
+      "raw": "first\\\nsecond tail",
+      "parts": [
+        "first\nsecond",
+        "tail"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "first\nsecond"
+        },
+        {
+          "index": 1,
+          "value": "tail"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "first\\\nsecond tail"
+        },
+        {
+          "start": 0,
+          "value": "first\\\nsecond tail"
+        },
+        {
+          "start": 1,
+          "value": "tail"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "escaped-newline-in-double",
+      "input": "\"first\\\nsecond\" tail",
+      "raw": "\"first\\\nsecond\" tail",
+      "parts": [
+        "first\\\nsecond",
+        "tail"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "first\\\nsecond"
+        },
+        {
+          "index": 1,
+          "value": "tail"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "\"first\\\nsecond\" tail"
+        },
+        {
+          "start": 0,
+          "value": "\"first\\\nsecond\" tail"
+        },
+        {
+          "start": 1,
+          "value": "tail"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "escaped-tab",
+      "input": "first\\\tsecond tail",
+      "raw": "first\\\tsecond tail",
+      "parts": [
+        "first\tsecond",
+        "tail"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "first\tsecond"
+        },
+        {
+          "index": 1,
+          "value": "tail"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "first\\\tsecond tail"
+        },
+        {
+          "start": 0,
+          "value": "first\\\tsecond tail"
+        },
+        {
+          "start": 1,
+          "value": "tail"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "unicode-outer-whitespace",
+      "input": "　\u001c\"a b\" c\u001f ",
+      "raw": "\"a b\" c",
+      "parts": [
+        "a b",
+        "c"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "a b"
+        },
+        {
+          "index": 1,
+          "value": "c"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "\"a b\" c"
+        },
+        {
+          "start": 0,
+          "value": "\"a b\" c"
+        },
+        {
+          "start": 1,
+          "value": "c"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "unicode-inner-whitespace",
+      "input": "a　b c d ef",
+      "raw": "a　b c d ef",
+      "parts": [
+        "a　b",
+        "c d",
+        "ef"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "a　b"
+        },
+        {
+          "index": 1,
+          "value": "c d"
+        },
+        {
+          "index": 3,
+          "value": null
+        },
+        {
+          "index": 4,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "a　b c d ef"
+        },
+        {
+          "start": 0,
+          "value": "a　b c d ef"
+        },
+        {
+          "start": 1,
+          "value": "c d ef"
+        },
+        {
+          "start": 2,
+          "value": "ef"
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "control-inner-whitespace",
+      "input": "a\u000bb c\fd e\u001cf",
+      "raw": "a\u000bb c\fd e\u001cf",
+      "parts": [
+        "a\u000bb",
+        "c\fd",
+        "e\u001cf"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "a\u000bb"
+        },
+        {
+          "index": 1,
+          "value": "c\fd"
+        },
+        {
+          "index": 3,
+          "value": null
+        },
+        {
+          "index": 4,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "a\u000bb c\fd e\u001cf"
+        },
+        {
+          "start": 0,
+          "value": "a\u000bb c\fd e\u001cf"
+        },
+        {
+          "start": 1,
+          "value": "c\fd e\u001cf"
+        },
+        {
+          "start": 2,
+          "value": "e\u001cf"
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "comments-disabled",
+      "input": "a #comment remains",
+      "raw": "a #comment remains",
+      "parts": [
+        "a",
+        "#comment",
+        "remains"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "a"
+        },
+        {
+          "index": 1,
+          "value": "#comment"
+        },
+        {
+          "index": 3,
+          "value": null
+        },
+        {
+          "index": 4,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "a #comment remains"
+        },
+        {
+          "start": 0,
+          "value": "a #comment remains"
+        },
+        {
+          "start": 1,
+          "value": "#comment remains"
+        },
+        {
+          "start": 2,
+          "value": "remains"
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "punctuation",
+      "input": "a;b | c && d >file",
+      "raw": "a;b | c && d >file",
+      "parts": [
+        "a;b",
+        "|",
+        "c",
+        "&&",
+        "d",
+        ">file"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "a;b"
+        },
+        {
+          "index": 1,
+          "value": "|"
+        },
+        {
+          "index": 6,
+          "value": null
+        },
+        {
+          "index": 7,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "a;b | c && d >file"
+        },
+        {
+          "start": 0,
+          "value": "a;b | c && d >file"
+        },
+        {
+          "start": 1,
+          "value": "| c && d >file"
+        },
+        {
+          "start": 2,
+          "value": "c && d >file"
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "no-expansion",
+      "input": "$HOME `whoami` *.go ~",
+      "raw": "$HOME `whoami` *.go ~",
+      "parts": [
+        "$HOME",
+        "`whoami`",
+        "*.go",
+        "~"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "$HOME"
+        },
+        {
+          "index": 1,
+          "value": "`whoami`"
+        },
+        {
+          "index": 4,
+          "value": null
+        },
+        {
+          "index": 5,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "$HOME `whoami` *.go ~"
+        },
+        {
+          "start": 0,
+          "value": "$HOME `whoami` *.go ~"
+        },
+        {
+          "start": 1,
+          "value": "`whoami` *.go ~"
+        },
+        {
+          "start": 2,
+          "value": "*.go ~"
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "smart-quotes-are-literal",
+      "input": "“张 三” ‘四 五’",
+      "raw": "“张 三” ‘四 五’",
+      "parts": [
+        "“张",
+        "三”",
+        "‘四",
+        "五’"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "“张"
+        },
+        {
+          "index": 1,
+          "value": "三”"
+        },
+        {
+          "index": 4,
+          "value": null
+        },
+        {
+          "index": 5,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "“张 三” ‘四 五’"
+        },
+        {
+          "start": 0,
+          "value": "“张 三” ‘四 五’"
+        },
+        {
+          "start": 1,
+          "value": "三” ‘四 五’"
+        },
+        {
+          "start": 2,
+          "value": "‘四 五’"
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "welcome-raw",
+      "input": "  欢迎 \"张 三\"\n  加入群聊！[@QQ]  ",
+      "raw": "欢迎 \"张 三\"\n  加入群聊！[@QQ]",
+      "parts": [
+        "欢迎",
+        "张 三",
+        "加入群聊！[@QQ]"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "欢迎"
+        },
+        {
+          "index": 1,
+          "value": "张 三"
+        },
+        {
+          "index": 3,
+          "value": null
+        },
+        {
+          "index": 4,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "欢迎 \"张 三\"\n  加入群聊！[@QQ]"
+        },
+        {
+          "start": 0,
+          "value": "欢迎 \"张 三\"\n  加入群聊！[@QQ]"
+        },
+        {
+          "start": 1,
+          "value": "张 三 加入群聊！[@QQ]"
+        },
+        {
+          "start": 2,
+          "value": "加入群聊！[@QQ]"
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "server-and-free-text",
+      "input": "\"长 安\"  \"角色 名\"\n  更多 文字",
+      "raw": "\"长 安\"  \"角色 名\"\n  更多 文字",
+      "parts": [
+        "长 安",
+        "角色 名",
+        "更多",
+        "文字"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "长 安"
+        },
+        {
+          "index": 1,
+          "value": "角色 名"
+        },
+        {
+          "index": 4,
+          "value": null
+        },
+        {
+          "index": 5,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "\"长 安\"  \"角色 名\"\n  更多 文字"
+        },
+        {
+          "start": 0,
+          "value": "\"长 安\"  \"角色 名\"\n  更多 文字"
+        },
+        {
+          "start": 1,
+          "value": "角色 名 更多 文字"
+        },
+        {
+          "start": 2,
+          "value": "更多 文字"
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "remark-after-two-parts",
+      "input": "2 3 \"保留  内部空格\"\n  下一段",
+      "raw": "2 3 \"保留  内部空格\"\n  下一段",
+      "parts": [
+        "2",
+        "3",
+        "保留  内部空格",
+        "下一段"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "2"
+        },
+        {
+          "index": 1,
+          "value": "3"
+        },
+        {
+          "index": 4,
+          "value": null
+        },
+        {
+          "index": 5,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "2 3 \"保留  内部空格\"\n  下一段"
+        },
+        {
+          "start": 0,
+          "value": "2 3 \"保留  内部空格\"\n  下一段"
+        },
+        {
+          "start": 1,
+          "value": "3 保留  内部空格 下一段"
+        },
+        {
+          "start": 2,
+          "value": "保留  内部空格 下一段"
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "null-character",
+      "input": "a\u0000b c",
+      "raw": "a\u0000b c",
+      "parts": [
+        "a\u0000b",
+        "c"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "a\u0000b"
+        },
+        {
+          "index": 1,
+          "value": "c"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "a\u0000b c"
+        },
+        {
+          "start": 0,
+          "value": "a\u0000b c"
+        },
+        {
+          "start": 1,
+          "value": "c"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "bom",
+      "input": "﻿a b",
+      "raw": "﻿a b",
+      "parts": [
+        "﻿a",
+        "b"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "﻿a"
+        },
+        {
+          "index": 1,
+          "value": "b"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "﻿a b"
+        },
+        {
+          "start": 0,
+          "value": "﻿a b"
+        },
+        {
+          "start": 1,
+          "value": "b"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": ""
+    },
+    {
+      "name": "unclosed-double",
+      "input": "one \"two three",
+      "raw": "one \"two three",
+      "parts": [
+        "one",
+        "\"two",
+        "three"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "one"
+        },
+        {
+          "index": 1,
+          "value": "\"two"
+        },
+        {
+          "index": 3,
+          "value": null
+        },
+        {
+          "index": 4,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "one \"two three"
+        },
+        {
+          "start": 0,
+          "value": "one \"two three"
+        },
+        {
+          "start": 1,
+          "value": "\"two three"
+        },
+        {
+          "start": 2,
+          "value": "three"
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": "No closing quotation"
+    },
+    {
+      "name": "unclosed-single",
+      "input": "one 'two three",
+      "raw": "one 'two three",
+      "parts": [
+        "one",
+        "'two",
+        "three"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "one"
+        },
+        {
+          "index": 1,
+          "value": "'two"
+        },
+        {
+          "index": 3,
+          "value": null
+        },
+        {
+          "index": 4,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "one 'two three"
+        },
+        {
+          "start": 0,
+          "value": "one 'two three"
+        },
+        {
+          "start": 1,
+          "value": "'two three"
+        },
+        {
+          "start": 2,
+          "value": "three"
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": "No closing quotation"
+    },
+    {
+      "name": "unclosed-after-valid-part",
+      "input": "\"first\" \"second",
+      "raw": "\"first\" \"second",
+      "parts": [
+        "\"first\"",
+        "\"second"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "\"first\""
+        },
+        {
+          "index": 1,
+          "value": "\"second"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "\"first\" \"second"
+        },
+        {
+          "start": 0,
+          "value": "\"first\" \"second"
+        },
+        {
+          "start": 1,
+          "value": "\"second"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": "No closing quotation"
+    },
+    {
+      "name": "dangling-escape",
+      "input": "one two\\",
+      "raw": "one two\\",
+      "parts": [
+        "one",
+        "two\\"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "one"
+        },
+        {
+          "index": 1,
+          "value": "two\\"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "one two\\"
+        },
+        {
+          "start": 0,
+          "value": "one two\\"
+        },
+        {
+          "start": 1,
+          "value": "two\\"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": "No escaped character"
+    },
+    {
+      "name": "dangling-double-escape",
+      "input": "\"one two\\",
+      "raw": "\"one two\\",
+      "parts": [
+        "\"one",
+        "two\\"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "\"one"
+        },
+        {
+          "index": 1,
+          "value": "two\\"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "\"one two\\"
+        },
+        {
+          "start": 0,
+          "value": "\"one two\\"
+        },
+        {
+          "start": 1,
+          "value": "two\\"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": "No escaped character"
+    },
+    {
+      "name": "backslash-before-end-of-single",
+      "input": "'one two\\",
+      "raw": "'one two\\",
+      "parts": [
+        "'one",
+        "two\\"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "'one"
+        },
+        {
+          "index": 1,
+          "value": "two\\"
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "'one two\\"
+        },
+        {
+          "start": 0,
+          "value": "'one two\\"
+        },
+        {
+          "start": 1,
+          "value": "two\\"
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": "No closing quotation"
+    },
+    {
+      "name": "escaped-closing-quote",
+      "input": "\"one two\\\"",
+      "raw": "\"one two\\\"",
+      "parts": [
+        "\"one",
+        "two\\\""
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "\"one"
+        },
+        {
+          "index": 1,
+          "value": "two\\\""
+        },
+        {
+          "index": 2,
+          "value": null
+        },
+        {
+          "index": 3,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "\"one two\\\""
+        },
+        {
+          "start": 0,
+          "value": "\"one two\\\""
+        },
+        {
+          "start": 1,
+          "value": "two\\\""
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": "No closing quotation"
+    },
+    {
+      "name": "trim-before-escape",
+      "input": "one\\ \t",
+      "raw": "one\\",
+      "parts": [
+        "one\\"
+      ],
+      "get": [
+        {
+          "index": -1,
+          "value": null
+        },
+        {
+          "index": 0,
+          "value": "one\\"
+        },
+        {
+          "index": 1,
+          "value": null
+        },
+        {
+          "index": 1,
+          "value": null
+        },
+        {
+          "index": 2,
+          "value": null
+        }
+      ],
+      "rest": [
+        {
+          "start": -1,
+          "value": "one\\"
+        },
+        {
+          "start": 0,
+          "value": "one\\"
+        },
+        {
+          "start": 1,
+          "value": ""
+        },
+        {
+          "start": 2,
+          "value": ""
+        },
+        {
+          "start": 100,
+          "value": ""
+        }
+      ],
+      "syntax_error": "No escaped character"
+    }
+  ]
+}

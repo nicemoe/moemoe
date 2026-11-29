@@ -43,23 +43,22 @@ func (e *CallError) Error() string {
 	var body struct {
 		ErrCode json.RawMessage `json:"err_code"`
 		Code    json.RawMessage `json:"code"`
-		Message string          `json:"message"`
-		Error   string          `json:"error"`
+		Message json.RawMessage `json:"message"`
+		Error   json.RawMessage `json:"error"`
 	}
 	if json.Unmarshal(e.Body, &body) == nil {
-		code := string(body.ErrCode)
-		if code == "" || code == "null" {
-			code = string(body.Code)
+		for _, raw := range [2]json.RawMessage{body.ErrCode, body.Code} {
+			if code := string(raw); code != "" && code != "null" {
+				detail += " err_code=" + code
+				break
+			}
 		}
-		if code != "" && code != "null" {
-			detail += " err_code=" + code
-		}
-		message := body.Message
-		if message == "" {
-			message = body.Error
-		}
-		if message != "" {
-			detail += " " + message
+		for _, raw := range [2]json.RawMessage{body.Message, body.Error} {
+			var message string
+			if json.Unmarshal(raw, &message) == nil && message != "" {
+				detail += " " + message
+				break
+			}
 		}
 	}
 	if e.Trace != "" {
@@ -76,9 +75,9 @@ type callOutcome struct {
 // Call 向 botID 的当前连接发送请求并等待对应回执。非 2xx 回执同时返回 Result 和 CallError。
 // ctx 控制发送及回执等待。发送成功后的取消或超时只结束本次等待。
 func (s *Server) Call(ctx context.Context, botID string, request Call) (Result, error) {
-	s.mu.Lock()
+	s.mu.RLock()
 	conn := s.connections[botID]
-	s.mu.Unlock()
+	s.mu.RUnlock()
 
 	if conn == nil {
 		return Result{}, fmt.Errorf("机器人 %q %s %s: %w", botID, request.Method, request.Path, ErrDisconnected)
@@ -92,13 +91,14 @@ func (c *connection) call(ctx context.Context, request Call) (result Result, err
 			err = fmt.Errorf("机器人 %q %s %s: %w", c.id, request.Method, request.Path, err)
 		}
 	}()
-	if err := ctx.Err(); err != nil {
-		return Result{}, err
-	}
 
 	wait := make(chan callOutcome, 1)
 	c.mu.Lock()
 	if err := c.endErr; err != nil {
+		c.mu.Unlock()
+		return Result{}, err
+	}
+	if err := ctx.Err(); err != nil {
 		c.mu.Unlock()
 		return Result{}, err
 	}
@@ -122,10 +122,10 @@ func (c *connection) call(ctx context.Context, request Call) (result Result, err
 	if err != nil {
 		return Result{}, fmt.Errorf("编码 call: %w", err)
 	}
-	if err := ctx.Err(); err != nil {
-		return Result{}, err
-	}
-	if err := c.ws.Write(ctx, websocket.MessageText, payload); err != nil {
+	if err := c.ws.Write(c.ctx, websocket.MessageText, payload); err != nil {
+		if endErr := c.closedErr(); endErr != nil {
+			return Result{}, endErr
+		}
 		if errors.Is(err, net.ErrClosed) {
 			err = fmt.Errorf("%w: %w", ErrDisconnected, err)
 		}
@@ -143,6 +143,9 @@ func (c *connection) call(ctx context.Context, request Call) (result Result, err
 		}
 		return result, nil
 	case <-ctx.Done():
+		if endErr := c.closedErr(); endErr != nil {
+			return Result{}, endErr
+		}
 		return Result{}, ctx.Err()
 	}
 }

@@ -1,0 +1,3422 @@
+{
+  "source": "Installed Python moemoe 0.0.8. Extracted decorator expressions only; synthetic dynamic nickname/items; no business modules imported.",
+  "source_sha256": {
+    "plugin/renewal/__init__.py": "c4be8b0c285db320e895a2d7bd589733387fb8a79c761e27e0fe94a470459237",
+    "plugin/manager.py": "7cd6014ed4b0ac383e143cc125f6f5b5cc24fd7f0b6a84d4d00c23f8f68d57d5",
+    "plugin/activate/__init__.py": "ba465a5b9c9c24df4f4a9f2103855eaae3bf800d21a63a3ca658813ff39fafab",
+    "plugin/created/__init__.py": "807abcf0e99689a5c22bf4aedb6fb4ad76df0d9020d91515b2d87d4ff1f904f9",
+    "plugin/content/__init__.py": "c5a758cfa4d9f16e4b4dca5f81f31289da6f7f53a253a297a867db15ff86a05a",
+    "moemoe/command.py": "a06e2dd4b8c4ec2fd8edcaee0a08a18fedb409ce3e164767d169f56ba7d5dfee",
+    "moemoe/app.py": "5bf0a03a534f32cd5b2fa43dde5a574f361b2bdb9467d0898a201cd3528b94ca"
+  },
+  "cases": [
+    {
+      "name": "renewal-0",
+      "text": "续费12",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "续费",
+        "raw": "续费12",
+        "match": {
+          "full": "续费12",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "month": "12"
+          }
+        }
+      }
+    },
+    {
+      "name": "renewal-1",
+      "text": "充值2",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "续费",
+        "raw": "充值2",
+        "match": {
+          "full": "充值2",
+          "start": 0,
+          "end": 3,
+          "groups": {
+            "month": "2"
+          }
+        }
+      }
+    },
+    {
+      "name": "renewal-2",
+      "text": "在线充值24",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "续费",
+        "raw": "在线充值24",
+        "match": {
+          "full": "在线充值24",
+          "start": 0,
+          "end": 6,
+          "groups": {
+            "month": "24"
+          }
+        }
+      }
+    },
+    {
+      "name": "renewal-3",
+      "text": "续费12 extra",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "续费",
+        "raw": "续费12",
+        "match": {
+          "full": "续费12",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "month": "12"
+          }
+        }
+      }
+    },
+    {
+      "name": "renewal-4",
+      "text": "续费123",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "续费",
+        "raw": "续费123",
+        "match": {
+          "full": "续费123",
+          "start": 0,
+          "end": 5,
+          "groups": {
+            "month": "123"
+          }
+        }
+      }
+    },
+    {
+      "name": "renewal-5",
+      "text": "续费12x",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "renewal-6",
+      "text": "续费１２",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "renewal-7",
+      "text": "续费+2",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "renewal-8",
+      "text": "xx续费12",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "renewal-9",
+      "text": "/续费12",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "renewal-10",
+      "text": "/续费 12 extra",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "续费",
+        "raw": "12 extra",
+        "match": null
+      }
+    },
+    {
+      "name": "renewal-11",
+      "text": "/充值 \"12\" extra",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "续费",
+        "raw": "\"12\" extra",
+        "match": null
+      }
+    },
+    {
+      "name": "renewal-12",
+      "text": "小助手，续费12",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "续费",
+        "raw": "续费12",
+        "match": {
+          "full": "续费12",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "month": "12"
+          }
+        }
+      }
+    },
+    {
+      "name": "renewal-13",
+      "text": "小助手，/续费12",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "renewal-14",
+      "text": "续费12\nextra",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "续费",
+        "raw": "续费12",
+        "match": {
+          "full": "续费12",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "month": "12"
+          }
+        }
+      }
+    },
+    {
+      "name": "renewal-15",
+      "text": "续费12\tmore",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "续费",
+        "raw": "续费12",
+        "match": {
+          "full": "续费12",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "month": "12"
+          }
+        }
+      }
+    },
+    {
+      "name": "renewal-16",
+      "text": "续费12　more",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "续费",
+        "raw": "续费12",
+        "match": {
+          "full": "续费12",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "month": "12"
+          }
+        }
+      }
+    },
+    {
+      "name": "renewal-17",
+      "text": "续费12more",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "续费",
+        "raw": "续费12",
+        "match": {
+          "full": "续费12",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "month": "12"
+          }
+        }
+      }
+    },
+    {
+      "name": "renewal-18",
+      "text": "续费12\u001cmore",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "续费",
+        "raw": "续费12",
+        "match": {
+          "full": "续费12",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "month": "12"
+          }
+        }
+      }
+    },
+    {
+      "name": "renewal-19",
+      "text": "续费12\u001fmore",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "续费",
+        "raw": "续费12",
+        "match": {
+          "full": "续费12",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "month": "12"
+          }
+        }
+      }
+    },
+    {
+      "name": "renewal-20",
+      "text": "续费12​more",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "renewal-21",
+      "text": "续费12﻿more",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "renewal-22",
+      "text": "续费12\u000bmore",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "续费",
+        "raw": "续费12",
+        "match": {
+          "full": "续费12",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "month": "12"
+          }
+        }
+      }
+    },
+    {
+      "name": "renewal-23",
+      "text": " 续费12  ",
+      "commands": [
+        {
+          "name": "续费",
+          "aliases": [
+            "充值",
+            "在线充值"
+          ],
+          "patterns": [
+            "\\A(?:续费|在线充值|充值)(?<month>[0-9]+)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?:续费|在线充值|充值)(?P<month>[0-9]+)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "小助手"
+      ],
+      "expected": {
+        "name": "续费",
+        "raw": "续费12",
+        "match": {
+          "full": "续费12",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "month": "12"
+          }
+        }
+      }
+    },
+    {
+      "name": "robot_switch-24",
+      "text": "启用小助手+",
+      "commands": [
+        {
+          "name": "robot_switch",
+          "aliases": [],
+          "patterns": [
+            "\\A(?<act>启用|停用)小助手\\+(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?P<act>启用|停用)小助手\\+(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "robot_switch",
+        "raw": "启用小助手+",
+        "match": {
+          "full": "启用小助手+",
+          "start": 0,
+          "end": 6,
+          "groups": {
+            "act": "启用"
+          }
+        }
+      }
+    },
+    {
+      "name": "robot_switch-25",
+      "text": "停用小助手+ extra",
+      "commands": [
+        {
+          "name": "robot_switch",
+          "aliases": [],
+          "patterns": [
+            "\\A(?<act>启用|停用)小助手\\+(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?P<act>启用|停用)小助手\\+(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "robot_switch",
+        "raw": "停用小助手+",
+        "match": {
+          "full": "停用小助手+",
+          "start": 0,
+          "end": 6,
+          "groups": {
+            "act": "停用"
+          }
+        }
+      }
+    },
+    {
+      "name": "robot_switch-26",
+      "text": "启用小助手++",
+      "commands": [
+        {
+          "name": "robot_switch",
+          "aliases": [],
+          "patterns": [
+            "\\A(?<act>启用|停用)小助手\\+(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?P<act>启用|停用)小助手\\+(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "robot_switch-27",
+      "text": "启用小助手+\u001cmore",
+      "commands": [
+        {
+          "name": "robot_switch",
+          "aliases": [],
+          "patterns": [
+            "\\A(?<act>启用|停用)小助手\\+(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?P<act>启用|停用)小助手\\+(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "robot_switch",
+        "raw": "启用小助手+",
+        "match": {
+          "full": "启用小助手+",
+          "start": 0,
+          "end": 6,
+          "groups": {
+            "act": "启用"
+          }
+        }
+      }
+    },
+    {
+      "name": "feature_switch-28",
+      "text": "开启聊天",
+      "commands": [
+        {
+          "name": "feature_switch",
+          "aliases": [],
+          "patterns": [
+            "\\A(?<act>开启|关闭)[\\s\\x1c-\\x1f]*(?<feature>聊天|公告)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?P<act>开启|关闭)\\s*(?P<feature>聊天|公告)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "feature_switch",
+        "raw": "开启聊天",
+        "match": {
+          "full": "开启聊天",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "act": "开启",
+            "feature": "聊天"
+          }
+        }
+      }
+    },
+    {
+      "name": "feature_switch-29",
+      "text": "关闭 公告 extra",
+      "commands": [
+        {
+          "name": "feature_switch",
+          "aliases": [],
+          "patterns": [
+            "\\A(?<act>开启|关闭)[\\s\\x1c-\\x1f]*(?<feature>聊天|公告)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?P<act>开启|关闭)\\s*(?P<feature>聊天|公告)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "feature_switch",
+        "raw": "关闭 公告",
+        "match": {
+          "full": "关闭 公告",
+          "start": 0,
+          "end": 5,
+          "groups": {
+            "act": "关闭",
+            "feature": "公告"
+          }
+        }
+      }
+    },
+    {
+      "name": "feature_switch-30",
+      "text": "开启　聊天",
+      "commands": [
+        {
+          "name": "feature_switch",
+          "aliases": [],
+          "patterns": [
+            "\\A(?<act>开启|关闭)[\\s\\x1c-\\x1f]*(?<feature>聊天|公告)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?P<act>开启|关闭)\\s*(?P<feature>聊天|公告)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "feature_switch",
+        "raw": "开启　聊天",
+        "match": {
+          "full": "开启　聊天",
+          "start": 0,
+          "end": 5,
+          "groups": {
+            "act": "开启",
+            "feature": "聊天"
+          }
+        }
+      }
+    },
+    {
+      "name": "feature_switch-31",
+      "text": "开启聊天功能",
+      "commands": [
+        {
+          "name": "feature_switch",
+          "aliases": [],
+          "patterns": [
+            "\\A(?<act>开启|关闭)[\\s\\x1c-\\x1f]*(?<feature>聊天|公告)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?P<act>开启|关闭)\\s*(?P<feature>聊天|公告)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "feature_switch-32",
+      "text": "关闭公告\u001fmore",
+      "commands": [
+        {
+          "name": "feature_switch",
+          "aliases": [],
+          "patterns": [
+            "\\A(?<act>开启|关闭)[\\s\\x1c-\\x1f]*(?<feature>聊天|公告)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A(?P<act>开启|关闭)\\s*(?P<feature>聊天|公告)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "feature_switch",
+        "raw": "关闭公告",
+        "match": {
+          "full": "关闭公告",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "act": "关闭",
+            "feature": "公告"
+          }
+        }
+      }
+    },
+    {
+      "name": "set_level-33",
+      "text": "设置聊天",
+      "commands": [
+        {
+          "name": "set_level",
+          "aliases": [],
+          "patterns": [
+            "\\A设置[\\s\\x1c-\\x1f]*(?<feature>聊天|公告)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A设置\\s*(?P<feature>聊天|公告)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "set_level",
+        "raw": "设置聊天",
+        "match": {
+          "full": "设置聊天",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "feature": "聊天"
+          }
+        }
+      }
+    },
+    {
+      "name": "set_level-34",
+      "text": "设置 公告 extra",
+      "commands": [
+        {
+          "name": "set_level",
+          "aliases": [],
+          "patterns": [
+            "\\A设置[\\s\\x1c-\\x1f]*(?<feature>聊天|公告)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A设置\\s*(?P<feature>聊天|公告)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "set_level",
+        "raw": "设置 公告",
+        "match": {
+          "full": "设置 公告",
+          "start": 0,
+          "end": 5,
+          "groups": {
+            "feature": "公告"
+          }
+        }
+      }
+    },
+    {
+      "name": "set_level-35",
+      "text": "设置公告x",
+      "commands": [
+        {
+          "name": "set_level",
+          "aliases": [],
+          "patterns": [
+            "\\A设置[\\s\\x1c-\\x1f]*(?<feature>聊天|公告)(?=[\\s\\x1c-\\x1f]|\\z)"
+          ],
+          "python_patterns": [
+            "\\A设置\\s*(?P<feature>聊天|公告)(?=\\s|\\Z)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "redeem-36",
+      "text": "MABCDEFGHIJK",
+      "commands": [
+        {
+          "name": "redeem",
+          "aliases": [],
+          "patterns": [
+            "\\A[mM][A-Za-z0-9]{11}\\z"
+          ],
+          "python_patterns": [
+            "(?ai)\\AM[A-Z0-9]{11}\\Z"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "redeem",
+        "raw": "MABCDEFGHIJK",
+        "match": {
+          "full": "MABCDEFGHIJK",
+          "start": 0,
+          "end": 12,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "name": "redeem-37",
+      "text": "mabcdefghijk",
+      "commands": [
+        {
+          "name": "redeem",
+          "aliases": [],
+          "patterns": [
+            "\\A[mM][A-Za-z0-9]{11}\\z"
+          ],
+          "python_patterns": [
+            "(?ai)\\AM[A-Z0-9]{11}\\Z"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "redeem",
+        "raw": "mabcdefghijk",
+        "match": {
+          "full": "mabcdefghijk",
+          "start": 0,
+          "end": 12,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "name": "redeem-38",
+      "text": "M12345678901",
+      "commands": [
+        {
+          "name": "redeem",
+          "aliases": [],
+          "patterns": [
+            "\\A[mM][A-Za-z0-9]{11}\\z"
+          ],
+          "python_patterns": [
+            "(?ai)\\AM[A-Z0-9]{11}\\Z"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "redeem",
+        "raw": "M12345678901",
+        "match": {
+          "full": "M12345678901",
+          "start": 0,
+          "end": 12,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "name": "redeem-39",
+      "text": "MABCDEFGHIJK",
+      "commands": [
+        {
+          "name": "redeem",
+          "aliases": [],
+          "patterns": [
+            "\\A[mM][A-Za-z0-9]{11}\\z"
+          ],
+          "python_patterns": [
+            "(?ai)\\AM[A-Z0-9]{11}\\Z"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "redeem-40",
+      "text": "MABCDEFGHIJſ",
+      "commands": [
+        {
+          "name": "redeem",
+          "aliases": [],
+          "patterns": [
+            "\\A[mM][A-Za-z0-9]{11}\\z"
+          ],
+          "python_patterns": [
+            "(?ai)\\AM[A-Z0-9]{11}\\Z"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "redeem-41",
+      "text": "MABCDEFGHIJİ",
+      "commands": [
+        {
+          "name": "redeem",
+          "aliases": [],
+          "patterns": [
+            "\\A[mM][A-Za-z0-9]{11}\\z"
+          ],
+          "python_patterns": [
+            "(?ai)\\AM[A-Z0-9]{11}\\Z"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "redeem-42",
+      "text": "MABCDEFGHIJı",
+      "commands": [
+        {
+          "name": "redeem",
+          "aliases": [],
+          "patterns": [
+            "\\A[mM][A-Za-z0-9]{11}\\z"
+          ],
+          "python_patterns": [
+            "(?ai)\\AM[A-Z0-9]{11}\\Z"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "redeem-43",
+      "text": "M123456789012",
+      "commands": [
+        {
+          "name": "redeem",
+          "aliases": [],
+          "patterns": [
+            "\\A[mM][A-Za-z0-9]{11}\\z"
+          ],
+          "python_patterns": [
+            "(?ai)\\AM[A-Z0-9]{11}\\Z"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "redeem-44",
+      "text": "M1234567890",
+      "commands": [
+        {
+          "name": "redeem",
+          "aliases": [],
+          "patterns": [
+            "\\A[mM][A-Za-z0-9]{11}\\z"
+          ],
+          "python_patterns": [
+            "(?ai)\\AM[A-Z0-9]{11}\\Z"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "buy-45",
+      "text": "购买药丸",
+      "commands": [
+        {
+          "name": "buy",
+          "aliases": [],
+          "patterns": [
+            "^购买[\\s\\x1c-\\x1f]*(?<rest>(?:药丸|宝箱)(?:[\\s\\x1c-\\x1f].*)?)$"
+          ],
+          "python_patterns": [
+            "^购买\\s*(?P<rest>(?:药丸|宝箱)(?:\\s.*)?)$"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "buy",
+        "raw": "购买药丸",
+        "match": {
+          "full": "购买药丸",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "rest": "药丸"
+          }
+        }
+      }
+    },
+    {
+      "name": "buy-46",
+      "text": "购买 药丸 2",
+      "commands": [
+        {
+          "name": "buy",
+          "aliases": [],
+          "patterns": [
+            "^购买[\\s\\x1c-\\x1f]*(?<rest>(?:药丸|宝箱)(?:[\\s\\x1c-\\x1f].*)?)$"
+          ],
+          "python_patterns": [
+            "^购买\\s*(?P<rest>(?:药丸|宝箱)(?:\\s.*)?)$"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "buy",
+        "raw": "购买 药丸 2",
+        "match": {
+          "full": "购买 药丸 2",
+          "start": 0,
+          "end": 7,
+          "groups": {
+            "rest": "药丸 2"
+          }
+        }
+      }
+    },
+    {
+      "name": "buy-47",
+      "text": "购买\u001c药丸\u001f2",
+      "commands": [
+        {
+          "name": "buy",
+          "aliases": [],
+          "patterns": [
+            "^购买[\\s\\x1c-\\x1f]*(?<rest>(?:药丸|宝箱)(?:[\\s\\x1c-\\x1f].*)?)$"
+          ],
+          "python_patterns": [
+            "^购买\\s*(?P<rest>(?:药丸|宝箱)(?:\\s.*)?)$"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "buy",
+        "raw": "购买\u001c药丸\u001f2",
+        "match": {
+          "full": "购买\u001c药丸\u001f2",
+          "start": 0,
+          "end": 7,
+          "groups": {
+            "rest": "药丸\u001f2"
+          }
+        }
+      }
+    },
+    {
+      "name": "buy-48",
+      "text": "购买药丸2",
+      "commands": [
+        {
+          "name": "buy",
+          "aliases": [],
+          "patterns": [
+            "^购买[\\s\\x1c-\\x1f]*(?<rest>(?:药丸|宝箱)(?:[\\s\\x1c-\\x1f].*)?)$"
+          ],
+          "python_patterns": [
+            "^购买\\s*(?P<rest>(?:药丸|宝箱)(?:\\s.*)?)$"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "buy-49",
+      "text": "购买宝箱\n2",
+      "commands": [
+        {
+          "name": "buy",
+          "aliases": [],
+          "patterns": [
+            "^购买[\\s\\x1c-\\x1f]*(?<rest>(?:药丸|宝箱)(?:[\\s\\x1c-\\x1f].*)?)$"
+          ],
+          "python_patterns": [
+            "^购买\\s*(?P<rest>(?:药丸|宝箱)(?:\\s.*)?)$"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "buy",
+        "raw": "购买宝箱\n2",
+        "match": {
+          "full": "购买宝箱\n2",
+          "start": 0,
+          "end": 6,
+          "groups": {
+            "rest": "宝箱\n2"
+          }
+        }
+      }
+    },
+    {
+      "name": "buy-50",
+      "text": "购买宝箱\n2\n3",
+      "commands": [
+        {
+          "name": "buy",
+          "aliases": [],
+          "patterns": [
+            "^购买[\\s\\x1c-\\x1f]*(?<rest>(?:药丸|宝箱)(?:[\\s\\x1c-\\x1f].*)?)$"
+          ],
+          "python_patterns": [
+            "^购买\\s*(?P<rest>(?:药丸|宝箱)(?:\\s.*)?)$"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "use-51",
+      "text": "使用药丸",
+      "commands": [
+        {
+          "name": "use",
+          "aliases": [],
+          "patterns": [
+            "^使用[\\s\\x1c-\\x1f]*(?<rest>(?:药丸)(?:[\\s\\x1c-\\x1f].*)?)$"
+          ],
+          "python_patterns": [
+            "^使用\\s*(?P<rest>(?:药丸)(?:\\s.*)?)$"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "use",
+        "raw": "使用药丸",
+        "match": {
+          "full": "使用药丸",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "rest": "药丸"
+          }
+        }
+      }
+    },
+    {
+      "name": "use-52",
+      "text": "使用 药丸 2",
+      "commands": [
+        {
+          "name": "use",
+          "aliases": [],
+          "patterns": [
+            "^使用[\\s\\x1c-\\x1f]*(?<rest>(?:药丸)(?:[\\s\\x1c-\\x1f].*)?)$"
+          ],
+          "python_patterns": [
+            "^使用\\s*(?P<rest>(?:药丸)(?:\\s.*)?)$"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "use",
+        "raw": "使用 药丸 2",
+        "match": {
+          "full": "使用 药丸 2",
+          "start": 0,
+          "end": 7,
+          "groups": {
+            "rest": "药丸 2"
+          }
+        }
+      }
+    },
+    {
+      "name": "sell-53",
+      "text": "出售宝箱",
+      "commands": [
+        {
+          "name": "sell",
+          "aliases": [],
+          "patterns": [
+            "^出售[\\s\\x1c-\\x1f]*(?<rest>(?:宝箱)(?:[\\s\\x1c-\\x1f].*)?)$"
+          ],
+          "python_patterns": [
+            "^出售\\s*(?P<rest>(?:宝箱)(?:\\s.*)?)$"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "sell",
+        "raw": "出售宝箱",
+        "match": {
+          "full": "出售宝箱",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "rest": "宝箱"
+          }
+        }
+      }
+    },
+    {
+      "name": "sell-54",
+      "text": "出售 宝箱 2",
+      "commands": [
+        {
+          "name": "sell",
+          "aliases": [],
+          "patterns": [
+            "^出售[\\s\\x1c-\\x1f]*(?<rest>(?:宝箱)(?:[\\s\\x1c-\\x1f].*)?)$"
+          ],
+          "python_patterns": [
+            "^出售\\s*(?P<rest>(?:宝箱)(?:\\s.*)?)$"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "sell",
+        "raw": "出售 宝箱 2",
+        "match": {
+          "full": "出售 宝箱 2",
+          "start": 0,
+          "end": 7,
+          "groups": {
+            "rest": "宝箱 2"
+          }
+        }
+      }
+    },
+    {
+      "name": "unpack-55",
+      "text": "打开宝箱",
+      "commands": [
+        {
+          "name": "unpack",
+          "aliases": [],
+          "patterns": [
+            "^打开[\\s\\x1c-\\x1f]*(?<rest>(?:宝箱)(?:[\\s\\x1c-\\x1f].*)?)$"
+          ],
+          "python_patterns": [
+            "^打开\\s*(?P<rest>(?:宝箱)(?:\\s.*)?)$"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "unpack",
+        "raw": "打开宝箱",
+        "match": {
+          "full": "打开宝箱",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "rest": "宝箱"
+          }
+        }
+      }
+    },
+    {
+      "name": "unpack-56",
+      "text": "打开 宝箱 2",
+      "commands": [
+        {
+          "name": "unpack",
+          "aliases": [],
+          "patterns": [
+            "^打开[\\s\\x1c-\\x1f]*(?<rest>(?:宝箱)(?:[\\s\\x1c-\\x1f].*)?)$"
+          ],
+          "python_patterns": [
+            "^打开\\s*(?P<rest>(?:宝箱)(?:\\s.*)?)$"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "unpack",
+        "raw": "打开 宝箱 2",
+        "match": {
+          "full": "打开 宝箱 2",
+          "start": 0,
+          "end": 7,
+          "groups": {
+            "rest": "宝箱 2"
+          }
+        }
+      }
+    },
+    {
+      "name": "shoot-57",
+      "text": "开2枪",
+      "commands": [
+        {
+          "name": "shoot",
+          "aliases": [],
+          "patterns": [
+            "^开(?:[\\s\\x1c-\\x1f]*(?<count>[0-9]+)[\\s\\x1c-\\x1f]*枪|到(?:只剩|剩|最后)一发)(?=[\\s\\x1c-\\x1f]|$)"
+          ],
+          "python_patterns": [
+            "^开(?:\\s*(?P<count>[0-9]+)\\s*枪|到(?:只剩|剩|最后)一发)(?=\\s|$)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "shoot",
+        "raw": "开2枪",
+        "match": {
+          "full": "开2枪",
+          "start": 0,
+          "end": 3,
+          "groups": {
+            "count": "2"
+          }
+        }
+      }
+    },
+    {
+      "name": "shoot-58",
+      "text": "开 2 枪 more",
+      "commands": [
+        {
+          "name": "shoot",
+          "aliases": [],
+          "patterns": [
+            "^开(?:[\\s\\x1c-\\x1f]*(?<count>[0-9]+)[\\s\\x1c-\\x1f]*枪|到(?:只剩|剩|最后)一发)(?=[\\s\\x1c-\\x1f]|$)"
+          ],
+          "python_patterns": [
+            "^开(?:\\s*(?P<count>[0-9]+)\\s*枪|到(?:只剩|剩|最后)一发)(?=\\s|$)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "shoot",
+        "raw": "开 2 枪",
+        "match": {
+          "full": "开 2 枪",
+          "start": 0,
+          "end": 5,
+          "groups": {
+            "count": "2"
+          }
+        }
+      }
+    },
+    {
+      "name": "shoot-59",
+      "text": "开到只剩一发",
+      "commands": [
+        {
+          "name": "shoot",
+          "aliases": [],
+          "patterns": [
+            "^开(?:[\\s\\x1c-\\x1f]*(?<count>[0-9]+)[\\s\\x1c-\\x1f]*枪|到(?:只剩|剩|最后)一发)(?=[\\s\\x1c-\\x1f]|$)"
+          ],
+          "python_patterns": [
+            "^开(?:\\s*(?P<count>[0-9]+)\\s*枪|到(?:只剩|剩|最后)一发)(?=\\s|$)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "shoot",
+        "raw": "开到只剩一发",
+        "match": {
+          "full": "开到只剩一发",
+          "start": 0,
+          "end": 6,
+          "groups": {
+            "count": null
+          }
+        }
+      }
+    },
+    {
+      "name": "shoot-60",
+      "text": "开到最后一发 more",
+      "commands": [
+        {
+          "name": "shoot",
+          "aliases": [],
+          "patterns": [
+            "^开(?:[\\s\\x1c-\\x1f]*(?<count>[0-9]+)[\\s\\x1c-\\x1f]*枪|到(?:只剩|剩|最后)一发)(?=[\\s\\x1c-\\x1f]|$)"
+          ],
+          "python_patterns": [
+            "^开(?:\\s*(?P<count>[0-9]+)\\s*枪|到(?:只剩|剩|最后)一发)(?=\\s|$)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "shoot",
+        "raw": "开到最后一发",
+        "match": {
+          "full": "开到最后一发",
+          "start": 0,
+          "end": 6,
+          "groups": {
+            "count": null
+          }
+        }
+      }
+    },
+    {
+      "name": "shoot-61",
+      "text": "开2枪x",
+      "commands": [
+        {
+          "name": "shoot",
+          "aliases": [],
+          "patterns": [
+            "^开(?:[\\s\\x1c-\\x1f]*(?<count>[0-9]+)[\\s\\x1c-\\x1f]*枪|到(?:只剩|剩|最后)一发)(?=[\\s\\x1c-\\x1f]|$)"
+          ],
+          "python_patterns": [
+            "^开(?:\\s*(?P<count>[0-9]+)\\s*枪|到(?:只剩|剩|最后)一发)(?=\\s|$)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "shoot-62",
+      "text": "开\u001c2\u001f枪\u001cmore",
+      "commands": [
+        {
+          "name": "shoot",
+          "aliases": [],
+          "patterns": [
+            "^开(?:[\\s\\x1c-\\x1f]*(?<count>[0-9]+)[\\s\\x1c-\\x1f]*枪|到(?:只剩|剩|最后)一发)(?=[\\s\\x1c-\\x1f]|$)"
+          ],
+          "python_patterns": [
+            "^开(?:\\s*(?P<count>[0-9]+)\\s*枪|到(?:只剩|剩|最后)一发)(?=\\s|$)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "shoot",
+        "raw": "开\u001c2\u001f枪",
+        "match": {
+          "full": "开\u001c2\u001f枪",
+          "start": 0,
+          "end": 5,
+          "groups": {
+            "count": "2"
+          }
+        }
+      }
+    },
+    {
+      "name": "school_matrix-63",
+      "text": "太虚阵",
+      "commands": [
+        {
+          "name": "school_matrix",
+          "aliases": [],
+          "patterns": [
+            "\\A(?<kungfu>[一-龥]{2})[\\s\\x1c-\\x1f]*阵\\z"
+          ],
+          "python_patterns": [
+            "\\A(?P<kungfu>[一-龥]{2})\\s*阵\\Z"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "school_matrix",
+        "raw": "太虚阵",
+        "match": {
+          "full": "太虚阵",
+          "start": 0,
+          "end": 3,
+          "groups": {
+            "kungfu": "太虚"
+          }
+        }
+      }
+    },
+    {
+      "name": "school_matrix-64",
+      "text": "太虚 阵",
+      "commands": [
+        {
+          "name": "school_matrix",
+          "aliases": [],
+          "patterns": [
+            "\\A(?<kungfu>[一-龥]{2})[\\s\\x1c-\\x1f]*阵\\z"
+          ],
+          "python_patterns": [
+            "\\A(?P<kungfu>[一-龥]{2})\\s*阵\\Z"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "school_matrix",
+        "raw": "太虚 阵",
+        "match": {
+          "full": "太虚 阵",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "kungfu": "太虚"
+          }
+        }
+      }
+    },
+    {
+      "name": "school_matrix-65",
+      "text": "太虚\u001c阵",
+      "commands": [
+        {
+          "name": "school_matrix",
+          "aliases": [],
+          "patterns": [
+            "\\A(?<kungfu>[一-龥]{2})[\\s\\x1c-\\x1f]*阵\\z"
+          ],
+          "python_patterns": [
+            "\\A(?P<kungfu>[一-龥]{2})\\s*阵\\Z"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "school_matrix",
+        "raw": "太虚\u001c阵",
+        "match": {
+          "full": "太虚\u001c阵",
+          "start": 0,
+          "end": 4,
+          "groups": {
+            "kungfu": "太虚"
+          }
+        }
+      }
+    },
+    {
+      "name": "school_matrix-66",
+      "text": "太虚阵more",
+      "commands": [
+        {
+          "name": "school_matrix",
+          "aliases": [],
+          "patterns": [
+            "\\A(?<kungfu>[一-龥]{2})[\\s\\x1c-\\x1f]*阵\\z"
+          ],
+          "python_patterns": [
+            "\\A(?P<kungfu>[一-龥]{2})\\s*阵\\Z"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "macro_query-67",
+      "text": "太虚宏",
+      "commands": [
+        {
+          "name": "macro_query",
+          "aliases": [],
+          "patterns": [
+            "\\A(?<kungfu>[一-龥]{2,5})[\\s\\x1c-\\x1f]*宏\\z"
+          ],
+          "python_patterns": [
+            "\\A(?P<kungfu>[一-龥]{2,5})\\s*宏\\Z"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "macro_query",
+        "raw": "太虚宏",
+        "match": {
+          "full": "太虚宏",
+          "start": 0,
+          "end": 3,
+          "groups": {
+            "kungfu": "太虚"
+          }
+        }
+      }
+    },
+    {
+      "name": "macro_query-68",
+      "text": "紫霞神功 宏",
+      "commands": [
+        {
+          "name": "macro_query",
+          "aliases": [],
+          "patterns": [
+            "\\A(?<kungfu>[一-龥]{2,5})[\\s\\x1c-\\x1f]*宏\\z"
+          ],
+          "python_patterns": [
+            "\\A(?P<kungfu>[一-龥]{2,5})\\s*宏\\Z"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "macro_query",
+        "raw": "紫霞神功 宏",
+        "match": {
+          "full": "紫霞神功 宏",
+          "start": 0,
+          "end": 6,
+          "groups": {
+            "kungfu": "紫霞神功"
+          }
+        }
+      }
+    },
+    {
+      "name": "macro_query-69",
+      "text": "紫霞神功宏x",
+      "commands": [
+        {
+          "name": "macro_query",
+          "aliases": [],
+          "patterns": [
+            "\\A(?<kungfu>[一-龥]{2,5})[\\s\\x1c-\\x1f]*宏\\z"
+          ],
+          "python_patterns": [
+            "\\A(?P<kungfu>[一-龥]{2,5})\\s*宏\\Z"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "names-before-earlier-regex",
+      "text": "/ping 42",
+      "commands": [
+        {
+          "name": "catch",
+          "aliases": [],
+          "patterns": [
+            ".*"
+          ],
+          "python_patterns": [
+            ".*"
+          ]
+        },
+        {
+          "name": "ping",
+          "aliases": [
+            "p"
+          ],
+          "patterns": [],
+          "python_patterns": []
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "ping",
+        "raw": "42",
+        "match": null
+      }
+    },
+    {
+      "name": "alias-before-regex",
+      "text": "/p \"a b\"",
+      "commands": [
+        {
+          "name": "catch",
+          "aliases": [],
+          "patterns": [
+            ".*"
+          ],
+          "python_patterns": [
+            ".*"
+          ]
+        },
+        {
+          "name": "ping",
+          "aliases": [
+            "p"
+          ],
+          "patterns": [],
+          "python_patterns": []
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "ping",
+        "raw": "\"a b\"",
+        "match": null
+      }
+    },
+    {
+      "name": "all-prefixes-before-regex",
+      "text": "!!ping 42",
+      "commands": [
+        {
+          "name": "catch",
+          "aliases": [],
+          "patterns": [
+            ".*"
+          ],
+          "python_patterns": [
+            ".*"
+          ]
+        },
+        {
+          "name": "ping",
+          "aliases": [],
+          "patterns": [],
+          "python_patterns": []
+        }
+      ],
+      "prefixes": [
+        "!",
+        "!!"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "ping",
+        "raw": "42",
+        "match": null
+      }
+    },
+    {
+      "name": "prefix-not-stripped-for-regex",
+      "text": "/number42",
+      "commands": [
+        {
+          "name": "number",
+          "aliases": [],
+          "patterns": [
+            "\\Anumber[0-9]+"
+          ],
+          "python_patterns": [
+            "\\Anumber[0-9]+"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "search-not-fullmatch",
+      "text": "before number42 after",
+      "commands": [
+        {
+          "name": "number",
+          "aliases": [],
+          "patterns": [
+            "number(?<n>[0-9]+)"
+          ],
+          "python_patterns": [
+            "number(?P<n>[0-9]+)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "number",
+        "raw": "number42",
+        "match": {
+          "full": "number42",
+          "start": 7,
+          "end": 15,
+          "groups": {
+            "n": "42"
+          }
+        }
+      }
+    },
+    {
+      "name": "registration-order-not-position",
+      "text": "head tail",
+      "commands": [
+        {
+          "name": "first",
+          "aliases": [],
+          "patterns": [
+            "tail"
+          ],
+          "python_patterns": [
+            "tail"
+          ]
+        },
+        {
+          "name": "second",
+          "aliases": [],
+          "patterns": [
+            "head"
+          ],
+          "python_patterns": [
+            "head"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "first",
+        "raw": "tail",
+        "match": {
+          "full": "tail",
+          "start": 5,
+          "end": 9,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "name": "pattern-order-not-position",
+      "text": "first second",
+      "commands": [
+        {
+          "name": "check",
+          "aliases": [],
+          "patterns": [
+            "second",
+            "first"
+          ],
+          "python_patterns": [
+            "second",
+            "first"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "check",
+        "raw": "second",
+        "match": {
+          "full": "second",
+          "start": 6,
+          "end": 12,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "name": "pattern-fallback",
+      "text": "first",
+      "commands": [
+        {
+          "name": "check",
+          "aliases": [],
+          "patterns": [
+            "absent",
+            "first"
+          ],
+          "python_patterns": [
+            "absent",
+            "first"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "check",
+        "raw": "first",
+        "match": {
+          "full": "first",
+          "start": 0,
+          "end": 5,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "name": "empty-prefixes-still-regex",
+      "text": "value42",
+      "commands": [
+        {
+          "name": "check",
+          "aliases": [],
+          "patterns": [
+            "value(?<n>[0-9]+)"
+          ],
+          "python_patterns": [
+            "value(?P<n>[0-9]+)"
+          ]
+        }
+      ],
+      "prefixes": [],
+      "nicknames": [],
+      "expected": {
+        "name": "check",
+        "raw": "value42",
+        "match": {
+          "full": "value42",
+          "start": 0,
+          "end": 7,
+          "groups": {
+            "n": "42"
+          }
+        }
+      }
+    },
+    {
+      "name": "initial-empty-skips-regex",
+      "text": " \t　",
+      "commands": [
+        {
+          "name": "empty",
+          "aliases": [],
+          "patterns": [
+            ""
+          ],
+          "python_patterns": [
+            ""
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "",
+        "raw": "",
+        "match": null
+      }
+    },
+    {
+      "name": "nickname-only-can-match-empty",
+      "text": "萌萌，",
+      "commands": [
+        {
+          "name": "empty",
+          "aliases": [],
+          "patterns": [
+            "\\A\\z"
+          ],
+          "python_patterns": [
+            "\\A\\Z"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "萌萌"
+      ],
+      "expected": {
+        "name": "empty",
+        "raw": "",
+        "match": {
+          "full": "",
+          "start": 0,
+          "end": 0,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "name": "nickname-stripped-before-regex",
+      "text": "萌萌，value42",
+      "commands": [
+        {
+          "name": "check",
+          "aliases": [],
+          "patterns": [
+            "\\Avalue[0-9]+\\z"
+          ],
+          "python_patterns": [
+            "\\Avalue[0-9]+\\Z"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [
+        "萌萌"
+      ],
+      "expected": {
+        "name": "check",
+        "raw": "value42",
+        "match": {
+          "full": "value42",
+          "start": 0,
+          "end": 7,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "name": "raw-matched-fragment-trimmed",
+      "text": "前  value42  后",
+      "commands": [
+        {
+          "name": "check",
+          "aliases": [],
+          "patterns": [
+            "[\\s\\x1c-\\x1f]+value(?<n>[0-9]+)[\\s\\x1c-\\x1f]+"
+          ],
+          "python_patterns": [
+            "\\s+value(?P<n>[0-9]+)\\s+"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "check",
+        "raw": "value42",
+        "match": {
+          "full": "  value42  ",
+          "start": 1,
+          "end": 12,
+          "groups": {
+            "n": "42"
+          }
+        }
+      }
+    },
+    {
+      "name": "named-empty-and-unmatched",
+      "text": "b",
+      "commands": [
+        {
+          "name": "check",
+          "aliases": [],
+          "patterns": [
+            "(?<optional>a)?(?<empty>)b"
+          ],
+          "python_patterns": [
+            "(?P<optional>a)?(?P<empty>)b"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "check",
+        "raw": "b",
+        "match": {
+          "full": "b",
+          "start": 0,
+          "end": 1,
+          "groups": {
+            "optional": null,
+            "empty": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "unicode-span",
+      "text": "🦄前值42后",
+      "commands": [
+        {
+          "name": "check",
+          "aliases": [],
+          "patterns": [
+            "值(?<n>[0-9]+)"
+          ],
+          "python_patterns": [
+            "值(?P<n>[0-9]+)"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "check",
+        "raw": "值42",
+        "match": {
+          "full": "值42",
+          "start": 2,
+          "end": 5,
+          "groups": {
+            "n": "42"
+          }
+        }
+      }
+    },
+    {
+      "name": "zero-length-search",
+      "text": "abc",
+      "commands": [
+        {
+          "name": "check",
+          "aliases": [],
+          "patterns": [
+            ""
+          ],
+          "python_patterns": [
+            ""
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "check",
+        "raw": "",
+        "match": {
+          "full": "",
+          "start": 0,
+          "end": 0,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "name": "first-alternative",
+      "text": "ab",
+      "commands": [
+        {
+          "name": "check",
+          "aliases": [],
+          "patterns": [
+            "a|ab"
+          ],
+          "python_patterns": [
+            "a|ab"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "check",
+        "raw": "a",
+        "match": {
+          "full": "a",
+          "start": 0,
+          "end": 1,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "name": "regex-quotes-not-automatically-rejected",
+      "text": "before \"unclosed",
+      "commands": [
+        {
+          "name": "check",
+          "aliases": [],
+          "patterns": [
+            "\".*"
+          ],
+          "python_patterns": [
+            "\".*"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "check",
+        "raw": "\"unclosed",
+        "match": {
+          "full": "\"unclosed",
+          "start": 7,
+          "end": 16,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "name": "name-quotes-not-automatically-rejected",
+      "text": "/check \"unclosed",
+      "commands": [
+        {
+          "name": "check",
+          "aliases": [],
+          "patterns": [
+            ".*"
+          ],
+          "python_patterns": [
+            ".*"
+          ]
+        }
+      ],
+      "prefixes": [
+        "/"
+      ],
+      "nicknames": [],
+      "expected": {
+        "name": "check",
+        "raw": "\"unclosed",
+        "match": null
+      }
+    }
+  ],
+  "invoke": [
+    {
+      "name": "primary",
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "executed": [
+        {
+          "raw": "value42",
+          "matched": false
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：value42",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "missing": false
+    },
+    {
+      "name": "alias",
+      "invoke": "alias",
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "executed": [
+        {
+          "raw": "value42",
+          "matched": false
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：value42",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "missing": false
+    },
+    {
+      "name": "dynamic",
+      "invoke": "dynamic",
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "executed": [
+        {
+          "raw": "value42",
+          "matched": false
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：value42",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "missing": false
+    },
+    {
+      "name": "unknown",
+      "invoke": "missing",
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "executed": [],
+      "calls": [],
+      "missing": true
+    },
+    {
+      "name": "name-is-exact",
+      "invoke": " check ",
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "executed": [],
+      "calls": [],
+      "missing": true
+    },
+    {
+      "name": "prefix-not-removed",
+      "invoke": "/check",
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "executed": [],
+      "calls": [],
+      "missing": true
+    },
+    {
+      "name": "no-pattern-fallback",
+      "invoke": "value42",
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "executed": [],
+      "calls": [],
+      "missing": true
+    },
+    {
+      "name": "empty-alias",
+      "invoke": "",
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "executed": [
+        {
+          "raw": "value42",
+          "matched": false
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：value42",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "missing": false
+    },
+    {
+      "name": "space-alias",
+      "invoke": "two words",
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "executed": [
+        {
+          "raw": "value42",
+          "matched": false
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：value42",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "missing": false
+    },
+    {
+      "name": "raw-text",
+      "text": " 　<@bot-openid> 小助手，/check \"a b\"\n  c \u001f",
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "executed": [
+        {
+          "raw": "<@bot-openid> 小助手，/check \"a b\"\n  c",
+          "matched": false
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：<@bot-openid> 小助手，/check \"a b\"\n  c",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "missing": false
+    },
+    {
+      "name": "empty-text",
+      "text": "",
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "executed": [
+        {
+          "raw": "",
+          "matched": false
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "missing": false
+    },
+    {
+      "name": "malformed-quotes-stay-raw",
+      "text": " \"unfinished",
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "executed": [
+        {
+          "raw": "\"unfinished",
+          "matched": false
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：\"unfinished",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "missing": false
+    },
+    {
+      "name": "group-not-addressed",
+      "kind": "GROUP_MESSAGE_CREATE",
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "executed": [],
+      "calls": [],
+      "missing": false
+    },
+    {
+      "name": "group-addressed",
+      "kind": "GROUP_MESSAGE_CREATE",
+      "content": "<@!bot-openid> hello",
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "<@!bot-openid> hello",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "executed": [
+        {
+          "raw": "value42",
+          "matched": false
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：value42",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "missing": false
+    },
+    {
+      "name": "group-to-me-disabled",
+      "kind": "GROUP_MESSAGE_CREATE",
+      "to_me": false,
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "executed": [
+        {
+          "raw": "value42",
+          "matched": false
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：value42",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "missing": false
+    },
+    {
+      "name": "to-me-before-denied",
+      "kind": "GROUP_MESSAGE_CREATE",
+      "permission": "nobody",
+      "denied": "无权限",
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "GROUP_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "executed": [],
+      "calls": [],
+      "missing": false
+    },
+    {
+      "name": "private-group-denied",
+      "kind": "C2C_MESSAGE_CREATE",
+      "permission": "group",
+      "denied": "仅限群聊",
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "C2C_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          }
+        }
+      },
+      "executed": [],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/users/sender-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "仅限群聊",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "missing": false
+    },
+    {
+      "name": "private-superuser",
+      "kind": "C2C_MESSAGE_CREATE",
+      "permission": "superuser",
+      "superusers": [
+        "sender-test"
+      ],
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "C2C_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          }
+        }
+      },
+      "executed": [
+        {
+          "raw": "value42",
+          "matched": false
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/users/sender-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "已执行：value42",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "missing": false
+    },
+    {
+      "name": "superuser-denied",
+      "permission": "superuser",
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "executed": [],
+      "calls": [],
+      "missing": false
+    },
+    {
+      "name": "silent-denied",
+      "permission": "nobody",
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "executed": [],
+      "calls": [],
+      "missing": false
+    },
+    {
+      "name": "explicit-denied",
+      "permission": "nobody",
+      "denied": "无权限",
+      "payload": {
+        "id": "event-test",
+        "s": 42,
+        "t": "GROUP_AT_MESSAGE_CREATE",
+        "d": {
+          "id": "message-test",
+          "content": "original event",
+          "author": {
+            "id": "sender-test"
+          },
+          "group_openid": "group-test"
+        }
+      },
+      "executed": [],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/groups/group-test/messages",
+          "body": {
+            "msg_type": 0,
+            "content": "无权限",
+            "msg_id": "message-test"
+          },
+          "passive": "auto"
+        }
+      ],
+      "missing": false
+    }
+  ]
+}

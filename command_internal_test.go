@@ -48,9 +48,9 @@ func TestCommandMatching(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			backend := NewServer("")
 			called, args := 0, ""
-			handler := func(_ context.Context, _ *GroupAtMessage, raw string) error {
+			handler := func(_ context.Context, _ *MessageEvent, input CommandInput) error {
 				called++
-				args = raw
+				args = input.Raw
 				return nil
 			}
 			for _, name := range []string{"number", "数字"} {
@@ -58,7 +58,7 @@ func TestCommandMatching(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			event := &GroupAtMessage{Bot: BotInfo{OpenID: tc.openid}, Data: GroupMessage{Content: tc.content}}
+			event := &MessageEvent{Type: "GROUP_AT_MESSAGE_CREATE", Bot: BotInfo{OpenID: tc.openid}, Data: MessageData{Content: tc.content}}
 			if err := backend.dispatchCommand(context.Background(), event); err != nil {
 				t.Fatal(err)
 			}
@@ -75,7 +75,7 @@ func TestCommandMatching(t *testing.T) {
 func TestCommandRegistration(t *testing.T) {
 	backend := NewServer("")
 	wantErr := errors.New("command failure")
-	handler := func(context.Context, *GroupAtMessage, string) error { return wantErr }
+	handler := func(context.Context, *MessageEvent, CommandInput) error { return wantErr }
 	for _, name := range []string{"", "two words", "trailing\t", "\u3000"} {
 		if err := backend.OnCommand(name, handler); err == nil {
 			t.Fatalf("无效命令名 %q 注册成功", name)
@@ -87,10 +87,10 @@ func TestCommandRegistration(t *testing.T) {
 	if err := backend.OnCommand("number", handler); err != nil {
 		t.Fatal(err)
 	}
-	if err := backend.OnCommand("number", func(context.Context, *GroupAtMessage, string) error { return nil }); err == nil {
+	if err := backend.OnCommand("number", func(context.Context, *MessageEvent, CommandInput) error { return nil }); err == nil {
 		t.Fatal("重复命令注册成功")
 	}
-	event := &GroupAtMessage{Data: GroupMessage{Content: "/number"}}
+	event := &MessageEvent{Type: "GROUP_AT_MESSAGE_CREATE", Data: MessageData{Content: "/number"}}
 	if err := backend.dispatchCommand(context.Background(), event); !errors.Is(err, wantErr) {
 		t.Fatalf("重复注册覆盖了原回调，或封装后丢失错误: %v", err)
 	}
@@ -106,7 +106,7 @@ func TestCommandStaticAliasesAreRegisteredTogether(t *testing.T) {
 	for _, aliases := range [][]string{{"fresh", "other"}, {"fresh", "fresh"}, {"fresh", "new"}} {
 		backend := NewServer("")
 		calls := 0
-		handler := func(context.Context, *GroupAtMessage, string) error { calls++; return nil }
+		handler := func(context.Context, *MessageEvent, CommandInput) error { calls++; return nil }
 		if err := backend.OnCommand("other", handler); err != nil {
 			t.Fatal(err)
 		}
@@ -123,18 +123,18 @@ func TestCommandStaticAliasesAreRegisteredTogether(t *testing.T) {
 	backend := NewServer("")
 	wantErr := errors.New("static alias error")
 	aliases := []string{"alias", "", "two words"}
-	if err := backend.OnCommandWithAliases("name", aliases, func(context.Context, *GroupAtMessage, string) error { return wantErr }); err != nil {
+	if err := backend.OnCommandWithAliases("name", aliases, func(context.Context, *MessageEvent, CommandInput) error { return wantErr }); err != nil {
 		t.Fatal(err)
 	}
 	aliases[0] = "changed"
 	for _, name := range []string{"name", "alias"} {
-		err := backend.dispatchCommand(context.Background(), &GroupAtMessage{Data: GroupMessage{Content: "/" + name}})
+		err := backend.dispatchCommand(context.Background(), &MessageEvent{Type: "GROUP_AT_MESSAGE_CREATE", Data: MessageData{Content: "/" + name}})
 		if !errors.Is(err, wantErr) || !strings.Contains(err.Error(), `执行命令 "name"`) {
 			t.Fatalf("静态别名未保留主命令及原始错误: %v", err)
 		}
 	}
 	for _, text := range []string{"/", "/two words", "/changed"} {
-		if err := backend.dispatchCommand(context.Background(), &GroupAtMessage{Data: GroupMessage{Content: text}}); err != nil {
+		if err := backend.dispatchCommand(context.Background(), &MessageEvent{Type: "GROUP_AT_MESSAGE_CREATE", Data: MessageData{Content: text}}); err != nil {
 			t.Fatalf("不可匹配的静态别名被触发: %q, %v", text, err)
 		}
 	}
@@ -148,14 +148,14 @@ func TestCommandAliases(t *testing.T) {
 	backend := NewServer("")
 	wantErr := errors.New("alias handler failure")
 	var received []string
-	if err := backend.OnCommand("number", func(_ context.Context, _ *GroupAtMessage, raw string) error {
-		received = append(received, raw)
+	if err := backend.OnCommand("number", func(_ context.Context, _ *MessageEvent, input CommandInput) error {
+		received = append(received, input.Raw)
 		return wantErr
 	}); err != nil {
 		t.Fatal(err)
 	}
 	otherCalls := 0
-	if err := backend.OnCommand("other", func(context.Context, *GroupAtMessage, string) error {
+	if err := backend.OnCommand("other", func(context.Context, *MessageEvent, CommandInput) error {
 		otherCalls++
 		return nil
 	}); err != nil {
@@ -169,14 +169,14 @@ func TestCommandAliases(t *testing.T) {
 	if err != nil || !slices.Equal(added, []string{"num"}) {
 		t.Fatalf("通过已有别名追加失败: %q, %v", added, err)
 	}
-	if strings.Count(logs.String(), `"msg":"跳过命令别名"`) != 4 {
+	if strings.Count(logs.String(), "[Command] Skipped alias for number:") != 4 {
 		t.Fatalf("无效或冲突别名应各记录一次，重复别名应静默跳过: %s", logs.String())
 	}
-	if err := backend.OnCommand("n", func(context.Context, *GroupAtMessage, string) error { return nil }); err == nil {
+	if err := backend.OnCommand("n", func(context.Context, *MessageEvent, CommandInput) error { return nil }); err == nil {
 		t.Fatal("新命令覆盖了已有别名")
 	}
 	for _, name := range []string{"number", "n", "数字", "num"} {
-		event := &GroupAtMessage{Data: GroupMessage{Content: "/" + name + " 42"}}
+		event := &MessageEvent{Type: "GROUP_AT_MESSAGE_CREATE", Data: MessageData{Content: "/" + name + " 42"}}
 		err := backend.dispatchCommand(context.Background(), event)
 		if !errors.Is(err, wantErr) || !strings.Contains(err.Error(), `执行命令 "number"`) {
 			t.Fatalf("别名 %q 未调用同一命令或丢失主名与错误: %v", name, err)
@@ -185,13 +185,16 @@ func TestCommandAliases(t *testing.T) {
 	if !slices.Equal(received, []string{"42", "42", "42", "42"}) {
 		t.Fatalf("别名改变了回调次数或参数: %q", received)
 	}
-	if err := backend.dispatchCommand(context.Background(), &GroupAtMessage{Data: GroupMessage{Content: "/other"}}); err != nil || otherCalls != 1 {
+	if err := backend.dispatchCommand(context.Background(), &MessageEvent{Type: "GROUP_AT_MESSAGE_CREATE", Data: MessageData{Content: "/other"}}); err != nil || otherCalls != 1 {
 		t.Fatalf("冲突的别名覆盖了原命令: calls=%d err=%v", otherCalls, err)
 	}
-	if added, err := backend.AliasCommand("missing", "ghost"); err == nil || len(added) != 0 {
-		t.Fatalf("未注册命令不应新增别名: %q, %v", added, err)
+	if added, err := backend.AliasCommand("missing", "ghost"); !errors.Is(err, ErrCommandNotFound) || len(added) != 0 {
+		t.Fatalf("未注册命令应返回 ErrCommandNotFound 且不新增别名: %q, %v", added, err)
 	}
-	if err := backend.dispatchCommand(context.Background(), &GroupAtMessage{Data: GroupMessage{Content: "/ghost"}}); err != nil || len(received) != 4 || otherCalls != 1 {
+	if text := (&PatternMatchError{Command: "check", Pattern: 1}).Error(); !strings.Contains(text, "check") {
+		t.Fatalf("空原因的 PatternMatchError 格式异常: %q", text)
+	}
+	if err := backend.dispatchCommand(context.Background(), &MessageEvent{Type: "GROUP_AT_MESSAGE_CREATE", Data: MessageData{Content: "/ghost"}}); err != nil || len(received) != 4 || otherCalls != 1 {
 		t.Fatal("失败的别名注册留下了命令")
 	}
 	if err := backend.Close(); err != nil {
@@ -233,9 +236,9 @@ func TestCommandPrefixesAndNicknames(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			backend := NewServer("")
 			called, args := 0, ""
-			if err := backend.OnCommand("number", func(_ context.Context, _ *GroupAtMessage, raw string) error {
+			if err := backend.OnCommand("number", func(_ context.Context, _ *MessageEvent, input CommandInput) error {
 				called++
-				args = raw
+				args = input.Raw
 				return nil
 			}); err != nil {
 				t.Fatal(err)
@@ -246,7 +249,7 @@ func TestCommandPrefixesAndNicknames(t *testing.T) {
 			if err := backend.SetCommandMatching(tc.prefixes, tc.nicknames); err != nil {
 				t.Fatal(err)
 			}
-			event := &GroupAtMessage{Bot: BotInfo{OpenID: "bot123"}, Data: GroupMessage{Content: tc.text}}
+			event := &MessageEvent{Type: "GROUP_AT_MESSAGE_CREATE", Bot: BotInfo{OpenID: "bot123"}, Data: MessageData{Content: tc.text}}
 			if err := backend.dispatchCommand(context.Background(), event); err != nil {
 				t.Fatal(err)
 			}
@@ -264,7 +267,7 @@ func TestCommandPrefixOrder(t *testing.T) {
 	backend := NewServer("")
 	var called []string
 	for _, name := range []string{"number", "/number"} {
-		if err := backend.OnCommand(name, func(context.Context, *GroupAtMessage, string) error {
+		if err := backend.OnCommand(name, func(context.Context, *MessageEvent, CommandInput) error {
 			called = append(called, name)
 			return nil
 		}); err != nil {
@@ -282,7 +285,7 @@ func TestCommandPrefixOrder(t *testing.T) {
 		if err := backend.SetCommandMatching(tc.prefixes, nil); err != nil {
 			t.Fatal(err)
 		}
-		if err := backend.dispatchCommand(context.Background(), &GroupAtMessage{Data: GroupMessage{Content: "/number 42"}}); err != nil {
+		if err := backend.dispatchCommand(context.Background(), &MessageEvent{Type: "GROUP_AT_MESSAGE_CREATE", Data: MessageData{Content: "/number 42"}}); err != nil {
 			t.Fatal(err)
 		}
 		if !slices.Equal(called, []string{tc.want}) {
@@ -294,7 +297,7 @@ func TestCommandPrefixOrder(t *testing.T) {
 func TestCommandMatchingCopiesConfiguration(t *testing.T) {
 	backend := NewServer("")
 	called := 0
-	if err := backend.OnCommand("number", func(context.Context, *GroupAtMessage, string) error {
+	if err := backend.OnCommand("number", func(context.Context, *MessageEvent, CommandInput) error {
 		called++
 		return nil
 	}); err != nil {
@@ -306,7 +309,7 @@ func TestCommandMatchingCopiesConfiguration(t *testing.T) {
 	}
 	prefixes[0], nicknames[0] = "!", "新昵称"
 	for _, text := range []string{"萌萌，/number", "新昵称，!number"} {
-		if err := backend.dispatchCommand(context.Background(), &GroupAtMessage{Data: GroupMessage{Content: text}}); err != nil {
+		if err := backend.dispatchCommand(context.Background(), &MessageEvent{Type: "GROUP_AT_MESSAGE_CREATE", Data: MessageData{Content: text}}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -316,7 +319,7 @@ func TestCommandMatchingCopiesConfiguration(t *testing.T) {
 	if err := backend.SetCommandMatching(prefixes, nicknames); err != nil {
 		t.Fatal(err)
 	}
-	if err := backend.dispatchCommand(context.Background(), &GroupAtMessage{Data: GroupMessage{Content: "新昵称，!number"}}); err != nil || called != 2 {
+	if err := backend.dispatchCommand(context.Background(), &MessageEvent{Type: "GROUP_AT_MESSAGE_CREATE", Data: MessageData{Content: "新昵称，!number"}}); err != nil || called != 2 {
 		t.Fatalf("配置替换未生效: calls=%d err=%v", called, err)
 	}
 	if err := backend.Close(); err != nil {
