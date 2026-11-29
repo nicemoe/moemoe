@@ -35,13 +35,13 @@ func (s *Server) StartTask(fn func(context.Context) error) (*Task, error) {
 	if fn == nil {
 		return nil, errors.New("后台任务函数不能为空")
 	}
-	s.mu.Lock()
+	s.mu.RLock()
 	if s.connections == nil {
-		s.mu.Unlock()
+		s.mu.RUnlock()
 		return nil, net.ErrClosed
 	}
 	s.handlers.Add(1)
-	s.mu.Unlock()
+	s.mu.RUnlock()
 
 	return runManagedTask(s.closeCtx, &s.handlers, "", fn), nil
 }

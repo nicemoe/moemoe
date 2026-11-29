@@ -50,50 +50,65 @@ func (c *connection) read(ctx context.Context) error {
 			return errors.New("robot 协议帧必须是文本消息")
 		}
 
-		var header struct {
-			Type string `json:"type"`
+		var frame struct {
+			Type    string          `json:"type"`
+			Echo    json.RawMessage `json:"echo"`
+			Status  json.RawMessage `json:"status"`
+			Body    json.RawMessage `json:"body"`
+			Trace   json.RawMessage `json:"trace"`
+			Passive json.RawMessage `json:"passive"`
+			Event   json.RawMessage `json:"event"`
+			Data    json.RawMessage `json:"data"`
+			AppID   json.RawMessage `json:"app_id"`
+			Payload json.RawMessage `json:"payload"`
 		}
-		if err := json.Unmarshal(payload, &header); err != nil {
+		if err := json.Unmarshal(payload, &frame); err != nil {
 			return fmt.Errorf("解码 robot 帧: %w", err)
 		}
-		switch header.Type {
+		switch frame.Type {
 		case "":
 			return errors.New("robot 帧缺少 type")
 		case "result":
-			var frame struct {
-				Echo    string          `json:"echo"`
-				Status  *int            `json:"status"`
-				Body    json.RawMessage `json:"body"`
-				Trace   string          `json:"trace"`
-				Passive json.RawMessage `json:"passive"`
+			var echo, trace string
+			var status *int
+			if len(frame.Echo) > 0 {
+				if err := json.Unmarshal(frame.Echo, &echo); err != nil {
+					return fmt.Errorf("解码 result 帧: %w", err)
+				}
 			}
-			if err := json.Unmarshal(payload, &frame); err != nil {
-				return fmt.Errorf("解码 result 帧: %w", err)
+			if len(frame.Status) > 0 {
+				if err := json.Unmarshal(frame.Status, &status); err != nil {
+					return fmt.Errorf("解码 result 帧: %w", err)
+				}
 			}
-			if frame.Echo == "" {
+			if len(frame.Trace) > 0 {
+				if err := json.Unmarshal(frame.Trace, &trace); err != nil {
+					return fmt.Errorf("解码 result 帧: %w", err)
+				}
+			}
+			if echo == "" {
 				return errors.New("result 回执缺少 echo")
 			}
-			if frame.Status == nil {
+			if status == nil {
 				return errors.New("result 回执缺少有效的 status")
 			}
 
 			c.mu.Lock()
-			if wait := c.waiting[frame.Echo]; wait != nil {
-				delete(c.waiting, frame.Echo)
+			if wait := c.waiting[echo]; wait != nil {
+				delete(c.waiting, echo)
 				wait <- callOutcome{result: Result{
-					Status: *frame.Status, Body: frame.Body, Trace: frame.Trace, Passive: frame.Passive,
+					Status: *status, Body: frame.Body, Trace: trace, Passive: frame.Passive,
 				}}
 			}
 			c.mu.Unlock()
 		case "robot":
-			var frame struct {
-				Event string          `json:"event"`
-				Data  json.RawMessage `json:"data"`
+			var eventName string
+			if len(frame.Event) > 0 {
+				if err := json.Unmarshal(frame.Event, &eventName); err != nil {
+					return fmt.Errorf("解码 robot 状态帧: %w", err)
+				}
 			}
-			if err := json.Unmarshal(payload, &frame); err != nil {
-				return fmt.Errorf("解码 robot 状态帧: %w", err)
-			}
-			switch frame.Event {
+			switch eventName {
 			case "ready":
 				if err := c.ready(frame.Data); err != nil {
 					return err
@@ -103,23 +118,22 @@ func (c *connection) read(ctx context.Context) error {
 					Up     bool   `json:"up"`
 					Reason string `json:"reason"`
 				}
-				if json.Unmarshal(frame.Data, &data) == nil {
-					if data.Up {
-						slog.Info(fmt.Sprintf("[Bot %s] QQ gateway restored", c.id))
-					} else {
-						slog.Warn(fmt.Sprintf("[Bot %s] Lost QQ gateway: %s", c.id, data.Reason))
-					}
+				if err := json.Unmarshal(frame.Data, &data); err != nil {
+					slog.Warn(fmt.Sprintf("[Bot %s] Decode gateway frame failed: %v", c.id, err))
+				} else if data.Up {
+					slog.Info(fmt.Sprintf("[Bot %s] QQ gateway restored", c.id))
+				} else {
+					slog.Warn(fmt.Sprintf("[Bot %s] Lost QQ gateway: %s", c.id, data.Reason))
 				}
 			}
 		case "event":
-			var frame struct {
-				AppID   string          `json:"app_id"`
-				Payload json.RawMessage `json:"payload"`
+			var appID string
+			if len(frame.AppID) > 0 {
+				if err := json.Unmarshal(frame.AppID, &appID); err != nil {
+					return fmt.Errorf("解码 event 帧: %w", err)
+				}
 			}
-			if err := json.Unmarshal(payload, &frame); err != nil {
-				return fmt.Errorf("解码 event 帧: %w", err)
-			}
-			if err := c.event(frame.AppID, frame.Payload); err != nil {
+			if err := c.event(appID, frame.Payload); err != nil {
 				return err
 			}
 		}

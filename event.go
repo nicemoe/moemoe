@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
-	"regexp"
 	"slices"
 	"strings"
 )
@@ -95,17 +94,39 @@ func (e *MessageEvent) ToMe() bool {
 		strings.Contains(e.Data.Content, "<@!"+id+">"))
 }
 
-var leadingMessageMention = regexp.MustCompile(`^<@!?[0-9A-Za-z]+>`)
+// trimLeadingMention 移除字符串开头的一处 <@id> 或 <@!id> 提及（id 为非空 ASCII 字母数字）。
+func trimLeadingMention(s string) string {
+	rest, ok := strings.CutPrefix(s, "<@")
+	if !ok {
+		return s
+	}
+	rest = strings.TrimPrefix(rest, "!")
+	i := 0
+	for i < len(rest) {
+		c := rest[i]
+		if (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') {
+			i++
+			continue
+		}
+		break
+	}
+	if i == 0 || i >= len(rest) || rest[i] != '>' {
+		return s
+	}
+	return rest[i+1:]
+}
 
 // Text 去除正文中的机器人提及和首尾空白，不修改 Data.Content。
 // OpenID 未知时，仅群 @ 事件移除开头的一处提及。
 func (e *MessageEvent) Text() string {
 	text := e.Data.Content
 	if id := e.Bot.OpenID; id != "" {
-		text = strings.ReplaceAll(text, "<@"+id+">", "")
-		text = strings.ReplaceAll(text, "<@!"+id+">", "")
+		if strings.Contains(text, "<@") {
+			text = strings.ReplaceAll(text, "<@"+id+">", "")
+			text = strings.ReplaceAll(text, "<@!"+id+">", "")
+		}
 	} else if e.Type == "GROUP_AT_MESSAGE_CREATE" {
-		text = leadingMessageMention.ReplaceAllString(strings.TrimLeftFunc(text, isCommandSpace), "")
+		text = trimLeadingMention(strings.TrimLeftFunc(text, isCommandSpace))
 	}
 	return strings.TrimFunc(text, isCommandSpace)
 }
@@ -204,7 +225,9 @@ type Event struct {
 	Data    json.RawMessage
 	Payload json.RawMessage
 
-	conn *connection
+	conn          *connection
+	fields        eventDataFields
+	fieldsDecoded bool
 }
 
 type eventHandler struct {
@@ -241,14 +264,24 @@ func decodeEventFields(raw json.RawMessage) eventDataFields {
 	return fields
 }
 
+func (e *Event) parsedFields() eventDataFields {
+	if e == nil {
+		return eventDataFields{}
+	}
+	if e.fieldsDecoded {
+		return e.fields
+	}
+	return decodeEventFields(e.Data)
+}
+
 // GroupOpenID 返回事件载荷 d.group_openid；不存在时返回空串。
-func (e *Event) GroupOpenID() string { return decodeEventFields(e.Data).GroupOpenID }
+func (e *Event) GroupOpenID() string { return e.parsedFields().GroupOpenID }
 
 // MemberOpenID 返回事件载荷 d.member_openid；不存在时返回空串。
-func (e *Event) MemberOpenID() string { return decodeEventFields(e.Data).MemberOpenID }
+func (e *Event) MemberOpenID() string { return e.parsedFields().MemberOpenID }
 
 // JoinRequestID 返回事件载荷 d.join_request_id；不存在时返回空串。
-func (e *Event) JoinRequestID() string { return decodeEventFields(e.Data).JoinRequestID }
+func (e *Event) JoinRequestID() string { return e.parsedFields().JoinRequestID }
 
 // Call 使用收到本通知的机器人连接发送 robot 接口请求。
 func (e *Event) Call(ctx context.Context, request Call) (Result, error) {
@@ -340,13 +373,15 @@ func (c *connection) event(appID string, raw json.RawMessage) error {
 	case "GROUP_AT_MESSAGE_CREATE", "GROUP_MESSAGE_CREATE", "C2C_MESSAGE_CREATE":
 	default:
 		c.dispatchEvent(&Event{
-			Bot:     botInfo,
-			Type:    payload.Type,
-			ID:      payload.ID,
-			Seq:     payload.Seq,
-			Data:    payload.Data,
-			Payload: raw,
-			conn:    c,
+			Bot:           botInfo,
+			Type:          payload.Type,
+			ID:            payload.ID,
+			Seq:           payload.Seq,
+			Data:          payload.Data,
+			Payload:       raw,
+			conn:          c,
+			fields:        decodeEventFields(payload.Data),
+			fieldsDecoded: true,
 		})
 		return nil
 	}
@@ -372,7 +407,7 @@ func (c *connection) event(appID string, raw json.RawMessage) error {
 	if event.UserOpenID() == "" {
 		return fmt.Errorf("%s 缺少发送者 id、member_openid 或 user_openid", payload.Type)
 	}
-	slog.Info(formatMessageLog(event))
+	logInfo(func() string { return formatMessageLog(event) })
 	if c.deliverSession(event) {
 		return nil
 	}

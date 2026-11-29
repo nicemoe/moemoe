@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -25,15 +26,16 @@ const (
 // SetupLogging 配置默认 slog 使用 moemoe 统一格式输出；w 为 nil 时输出到标准错误。
 // 输出到交互式终端且未设置 NO_COLOR 时自动启用 ANSI 彩色（Windows 下自动开启虚拟终端处理）。
 func SetupLogging(w io.Writer, level slog.Level) {
-	if w == nil {
-		w = os.Stderr
-	}
 	slog.SetDefault(slog.New(NewLogHandler(w, &slog.HandlerOptions{Level: level})))
 }
 
 // NewLogHandler 返回按 "[YYYY-MM-DD HH:MM:SS.SSS] [moemoe] [LEVEL] <message>" 格式输出日志的 slog.Handler。
-// opts 为 nil 时默认记录 INFO 及以上级别；w 为交互式终端且未设置 NO_COLOR 时自动启用彩色输出。
+// w 为 nil 时输出到标准错误；opts 为 nil 时默认记录 INFO 及以上级别，支持 Level、AddSource 与 ReplaceAttr。
+// w 为交互式终端且未设置 NO_COLOR 时自动启用彩色输出。
 func NewLogHandler(w io.Writer, opts *slog.HandlerOptions) slog.Handler {
+	if w == nil {
+		w = os.Stderr
+	}
 	color := false
 	if os.Getenv("NO_COLOR") == "" {
 		if file, ok := w.(*os.File); ok {
@@ -45,29 +47,39 @@ func NewLogHandler(w io.Writer, opts *slog.HandlerOptions) slog.Handler {
 
 func newLogHandler(w io.Writer, opts *slog.HandlerOptions, color bool) *logHandler {
 	level := slog.Leveler(slog.LevelInfo)
-	if opts != nil && opts.Level != nil {
-		level = opts.Level
+	var addSource bool
+	var replaceAttr func([]string, slog.Attr) slog.Attr
+	if opts != nil {
+		if opts.Level != nil {
+			level = opts.Level
+		}
+		addSource = opts.AddSource
+		replaceAttr = opts.ReplaceAttr
 	}
 	return &logHandler{
-		w:     w,
-		mu:    new(sync.Mutex),
-		level: level,
-		color: color,
+		w:           w,
+		mu:          new(sync.Mutex),
+		level:       level,
+		addSource:   addSource,
+		replaceAttr: replaceAttr,
+		color:       color,
 	}
 }
 
 type prefixedAttr struct {
-	prefix string
+	groups []string
 	attr   slog.Attr
 }
 
 type logHandler struct {
-	w      io.Writer
-	mu     *sync.Mutex
-	level  slog.Leveler
-	color  bool
-	prefix string
-	attrs  []prefixedAttr
+	w           io.Writer
+	mu          *sync.Mutex
+	level       slog.Leveler
+	addSource   bool
+	replaceAttr func([]string, slog.Attr) slog.Attr
+	color       bool
+	groups      []string
+	attrs       []prefixedAttr
 }
 
 func (h *logHandler) Enabled(_ context.Context, level slog.Level) bool {
@@ -94,11 +106,23 @@ func (h *logHandler) Handle(_ context.Context, r slog.Record) error {
 	}
 	b.WriteString(msg)
 
+	if h.addSource && r.PC != 0 {
+		fs := runtime.CallersFrames([]uintptr{r.PC})
+		f, _ := fs.Next()
+		if f.File != "" {
+			src := slog.Any(slog.SourceKey, &slog.Source{
+				Function: f.Function,
+				File:     f.File,
+				Line:     f.Line,
+			})
+			h.appendAttr(&b, nil, src)
+		}
+	}
 	for _, item := range h.attrs {
-		appendLogAttr(&b, item.prefix, item.attr)
+		h.appendAttr(&b, item.groups, item.attr)
 	}
 	r.Attrs(func(attr slog.Attr) bool {
-		appendLogAttr(&b, h.prefix, attr)
+		h.appendAttr(&b, h.groups, attr)
 		return true
 	})
 	b.WriteByte('\n')
@@ -115,8 +139,9 @@ func (h *logHandler) WithAttrs(attrs []slog.Attr) slog.Handler {
 	}
 	copied := *h
 	copied.attrs = slices.Clone(h.attrs)
+	groups := slices.Clone(h.groups)
 	for _, attr := range attrs {
-		copied.attrs = append(copied.attrs, prefixedAttr{prefix: h.prefix, attr: attr})
+		copied.attrs = append(copied.attrs, prefixedAttr{groups: groups, attr: attr})
 	}
 	return &copied
 }
@@ -126,7 +151,7 @@ func (h *logHandler) WithGroup(name string) slog.Handler {
 		return h
 	}
 	copied := *h
-	copied.prefix += name + "."
+	copied.groups = append(slices.Clone(h.groups), name)
 	return &copied
 }
 
@@ -166,24 +191,29 @@ func splitLogComponent(msg string) (tag, rest string, ok bool) {
 	return msg[1:end], msg[end+2:], true
 }
 
-func appendLogAttr(b *strings.Builder, prefix string, attr slog.Attr) {
+func (h *logHandler) appendAttr(b *strings.Builder, groups []string, attr slog.Attr) {
 	attr.Value = attr.Value.Resolve()
+	if h.replaceAttr != nil && attr.Value.Kind() != slog.KindGroup {
+		attr = h.replaceAttr(groups, attr)
+		attr.Value = attr.Value.Resolve()
+	}
 	if attr.Equal(slog.Attr{}) {
 		return
 	}
 	if attr.Value.Kind() == slog.KindGroup {
-		groupPrefix := prefix
+		nextGroups := groups
 		if attr.Key != "" {
-			groupPrefix += attr.Key + "."
+			nextGroups = append(slices.Clone(groups), attr.Key)
 		}
 		for _, child := range attr.Value.Group() {
-			appendLogAttr(b, groupPrefix, child)
+			h.appendAttr(b, nextGroups, child)
 		}
 		return
 	}
 	b.WriteByte(' ')
-	if prefix != "" {
-		b.WriteString(prefix)
+	for _, g := range groups {
+		b.WriteString(g)
+		b.WriteByte('.')
 	}
 	b.WriteString(attr.Key)
 	b.WriteByte('=')
@@ -193,6 +223,14 @@ func appendLogAttr(b *strings.Builder, prefix string, attr slog.Attr) {
 	} else {
 		b.WriteString(text)
 	}
+}
+
+func logInfo(build func() string) {
+	logger := slog.Default()
+	if !logger.Enabled(context.Background(), slog.LevelInfo) {
+		return
+	}
+	logger.Info(build())
 }
 
 // messageLogID 将消息 ID 哈希为 8 位定长纯数字摘要（FNV-1a 64-bit），空 ID 保持为空。

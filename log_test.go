@@ -80,4 +80,36 @@ func TestLogHandlerColorAndPlain(t *testing.T) {
 			t.Fatalf("got %q; want %q", got, want)
 		}
 	})
+
+	t.Run("replace attr and add source", func(t *testing.T) {
+		var buf bytes.Buffer
+		h := NewLogHandler(&buf, &slog.HandlerOptions{
+			AddSource: true,
+			ReplaceAttr: func(groups []string, a slog.Attr) slog.Attr {
+				if a.Key == "token" {
+					return slog.String("token", "***")
+				}
+				return a
+			},
+		})
+		logger := slog.New(h).WithGroup("auth")
+		logger.Info("connect", "token", "secret-value", "bot", "b1")
+		got := buf.String()
+		if strings.Contains(got, "secret-value") || !strings.Contains(got, "auth.token=***") {
+			t.Fatalf("ReplaceAttr 未生效: %q", got)
+		}
+		if !strings.Contains(got, "source=") {
+			t.Fatalf("AddSource 未生效: %q", got)
+		}
+		if !strings.Contains(got, "auth.bot=b1") {
+			t.Fatalf("分组属性缺失: %q", got)
+		}
+	})
+
+	t.Run("nil writer falls back to stderr", func(t *testing.T) {
+		h := NewLogHandler(nil, nil).(*logHandler)
+		if h.w == nil {
+			t.Fatal("w 不应为 nil")
+		}
+	})
 }

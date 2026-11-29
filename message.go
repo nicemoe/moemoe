@@ -5,9 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log/slog"
 	"net/http"
-	"slices"
 	"strings"
 )
 
@@ -155,6 +153,14 @@ func sendToConn(ctx context.Context, conn *connection, kind, target, msgID, even
 			EventID: eventID,
 		})
 		content = ""
+	} else if len(images) == 0 || (content != "" && everyone) {
+		bodies = append(bodies, textMessageBody{
+			Content: content,
+			MsgType: 0,
+			MsgID:   msgID,
+			EventID: eventID,
+		})
+		content = ""
 	}
 	for index, url := range images {
 		media, _, err := uploadImageToConn(ctx, conn, kind, target, url)
@@ -167,19 +173,11 @@ func sendToConn(ctx context.Context, conn *connection, kind, target, msgID, even
 			MsgID:   msgID,
 			EventID: eventID,
 		}
-		if index == 0 && content != "" && !everyone {
+		if index == 0 && content != "" {
 			body.Content = content
 			content = ""
 		}
 		bodies = append(bodies, body)
-	}
-	if content != "" || len(bodies) == 0 {
-		bodies = slices.Insert(bodies, 0, any(textMessageBody{
-			Content: content,
-			MsgType: 0,
-			MsgID:   msgID,
-			EventID: eventID,
-		}))
 	}
 
 	results := make([]Result, 0, len(bodies))
@@ -205,7 +203,9 @@ func sendPayload(ctx context.Context, conn *connection, kind, target, logLabel s
 		Passive: "auto",
 	})
 	if err == nil {
-		slog.Info(fmt.Sprintf("[Bot %s] %s sent", conn.id, logLabel))
+		logInfo(func() string {
+			return fmt.Sprintf("[Bot %s] %s sent", conn.id, logLabel)
+		})
 	}
 	return result, err
 }
@@ -240,19 +240,8 @@ func uploadImageToConn(ctx context.Context, conn *connection, kind, target, url 
 }
 
 func (e *MessageEvent) sendMessage(ctx context.Context, payload any) (Result, error) {
-	if e == nil || e.conn == nil {
-		return Result{}, ErrDisconnected
-	}
 	kind, target := e.scene()
 	return sendPayload(ctx, e.conn, kind, target, "Message "+eventLogID(e)+" reply", payload)
-}
-
-func (e *MessageEvent) uploadImage(ctx context.Context, url string) (mediaInfo, Result, error) {
-	if e == nil || e.conn == nil {
-		return mediaInfo{}, Result{}, ErrDisconnected
-	}
-	kind, target := e.scene()
-	return uploadImageToConn(ctx, e.conn, kind, target, url)
 }
 
 // SendText 向本事件所在群或私聊对方发送文本，携带 Data.ID 作为 msg_id。
@@ -289,11 +278,12 @@ func (e *MessageEvent) SendImage(ctx context.Context, url string) (Result, error
 	if e == nil || e.conn == nil {
 		return Result{}, ErrDisconnected
 	}
-	media, upload, err := e.uploadImage(ctx, url)
+	kind, target := e.scene()
+	media, upload, err := uploadImageToConn(ctx, e.conn, kind, target, url)
 	if err != nil {
 		return upload, err
 	}
-	return e.sendMessage(ctx, mediaMessageBody{
+	return sendPayload(ctx, e.conn, kind, target, "Message "+eventLogID(e)+" reply", mediaMessageBody{
 		MsgType: 7,
 		Media:   media,
 		MsgID:   e.Data.ID,

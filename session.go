@@ -197,17 +197,22 @@ func (c *connection) deliverSession(event *MessageEvent) bool {
 	}
 	kind, target := event.scene()
 	userSessions := slices.Clone(c.sessions[sessionKey{scope: "user", kind: kind, target: target, userID: event.UserOpenID()}])
-	c.mu.Unlock()
-
-	for _, session := range userSessions {
-		if session.tryDeliver(event) {
-			return true
-		}
+	var sceneSessions []*Session
+	if len(userSessions) == 0 {
+		sceneSessions = slices.Clone(c.sessions[sessionKey{scope: "scene", kind: kind, target: target}])
 	}
-
-	c.mu.Lock()
-	sceneSessions := slices.Clone(c.sessions[sessionKey{scope: "scene", kind: kind, target: target}])
 	c.mu.Unlock()
+
+	if len(userSessions) > 0 {
+		for _, session := range userSessions {
+			if session.tryDeliver(event) {
+				return true
+			}
+		}
+		c.mu.Lock()
+		sceneSessions = slices.Clone(c.sessions[sessionKey{scope: "scene", kind: kind, target: target}])
+		c.mu.Unlock()
+	}
 
 	for _, session := range sceneSessions {
 		if session.tryDeliver(event) {

@@ -73,7 +73,7 @@ type callOutcome struct {
 }
 
 // Call 向 botID 的当前连接发送请求并等待对应回执。非 2xx 回执同时返回 Result 和 CallError。
-// ctx 控制发送及回执等待。发送成功后的取消或超时只结束本次等待。
+// 发送前检查 ctx；底层 WebSocket 写入使用连接上下文以免单次超时断开共享连接，发送后的取消或超时只结束本次回执等待。
 func (s *Server) Call(ctx context.Context, botID string, request Call) (Result, error) {
 	s.mu.RLock()
 	conn := s.connections[botID]
@@ -126,6 +126,9 @@ func (c *connection) call(ctx context.Context, request Call) (result Result, err
 		if endErr := c.closedErr(); endErr != nil {
 			return Result{}, endErr
 		}
+		if c.ctx.Err() != nil {
+			return Result{}, fmt.Errorf("%w: %w", ErrDisconnected, context.Cause(c.ctx))
+		}
 		if errors.Is(err, net.ErrClosed) {
 			err = fmt.Errorf("%w: %w", ErrDisconnected, err)
 		}
@@ -145,6 +148,9 @@ func (c *connection) call(ctx context.Context, request Call) (result Result, err
 	case <-ctx.Done():
 		if endErr := c.closedErr(); endErr != nil {
 			return Result{}, endErr
+		}
+		if c.ctx.Err() != nil {
+			return Result{}, fmt.Errorf("%w: %w", ErrDisconnected, context.Cause(c.ctx))
 		}
 		return Result{}, ctx.Err()
 	}

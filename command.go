@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"math"
 	"net"
 	"slices"
@@ -129,7 +130,11 @@ func (s *Server) RegisterCommand(config Command) error {
 		permission: config.Permission, denied: config.Denied, patterns: patterns,
 	}
 	pending := make(map[string]*command, len(config.Aliases)+1)
-	for _, key := range append([]string{config.Name}, config.Aliases...) {
+	if s.commands[config.Name] != nil {
+		return fmt.Errorf("命令 %q 已注册", config.Name)
+	}
+	pending[config.Name] = cmd
+	for _, key := range config.Aliases {
 		if s.commands[key] != nil || pending[key] != nil {
 			return fmt.Errorf("命令 %q 已注册", key)
 		}
@@ -139,11 +144,12 @@ func (s *Server) RegisterCommand(config Command) error {
 		s.commands = make(map[string]*command)
 		s.messageHandlers = append(s.messageHandlers, messageHandler{handle: s.dispatchCommand})
 	}
-	for key, cmd := range pending {
-		s.commands[key] = cmd
-	}
+	maps.Copy(s.commands, pending)
 	if len(patterns) > 0 {
-		s.patternCommands = append(s.patternCommands, cmd)
+		next := make([]*command, len(s.patternCommands)+1)
+		copy(next, s.patternCommands)
+		next[len(s.patternCommands)] = cmd
+		s.patternCommands = next
 	}
 	return nil
 }
@@ -254,7 +260,9 @@ func (s *Server) dispatchCommand(ctx context.Context, event *MessageEvent) error
 	if err != nil || cmd == nil {
 		return err
 	}
-	slog.Info(fmt.Sprintf("[Bot %s] Message %s matched command %s", event.Bot.ID, eventLogID(event), cmd.name))
+	logInfo(func() string {
+		return fmt.Sprintf("[Bot %s] Message %s matched command %s", event.Bot.ID, eventLogID(event), cmd.name)
+	})
 	return s.executeCommand(ctx, event, cmd, input)
 }
 
@@ -269,7 +277,6 @@ func (s *Server) matchCommand(ctx context.Context, text string) (*command, Comma
 	}
 	s.mu.RLock()
 	prefixes, nicknames, commands := s.commandPrefixes, s.commandNicknames, s.patternCommands
-	s.mu.RUnlock()
 	for _, nickname := range nicknames {
 		if rest, ok := strings.CutPrefix(text, nickname); ok {
 			text = strings.TrimLeftFunc(strings.TrimLeft(rest, "，,:："), isCommandSpace)
@@ -290,14 +297,12 @@ func (s *Server) matchCommand(ctx context.Context, text string) (*command, Comma
 			name = body[:index]
 			args = strings.TrimLeftFunc(body[index:], isCommandSpace)
 		}
-		s.mu.RLock()
-		cmd := s.commands[name]
-		s.mu.RUnlock()
-		if cmd == nil {
-			continue
+		if cmd := s.commands[name]; cmd != nil {
+			s.mu.RUnlock()
+			return cmd, CommandInput{Raw: args, Trigger: name}, nil
 		}
-		return cmd, CommandInput{Raw: args, Trigger: name}, nil
 	}
+	s.mu.RUnlock()
 	if len(commands) == 0 {
 		return nil, CommandInput{}, nil
 	}

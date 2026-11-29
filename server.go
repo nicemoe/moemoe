@@ -68,14 +68,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	s.mu.Lock()
+	s.mu.RLock()
 	if s.connections == nil {
-		s.mu.Unlock()
+		s.mu.RUnlock()
 		w.WriteHeader(http.StatusServiceUnavailable)
 		return
 	}
 	s.handlers.Add(1)
-	s.mu.Unlock()
+	s.mu.RUnlock()
 	defer s.handlers.Done()
 
 	capturer := &hijackCapturer{ResponseWriter: w}
