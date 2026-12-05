@@ -1,35 +1,37 @@
 # moemoe
 
-面向 [`robot`](https://github.com/nicemoe/robot) WebSocket JSON 协议的轻量级 Go QQ 机器人应用端框架。
+面向 [`robot`](https://github.com/nicemoe/robot) 协议端的轻量级 Go QQ 机器人应用端框架。
 
-设计克制、单包导出（`package moemoe`）、仅依赖标准库与 `github.com/coder/websocket`、`github.com/dlclark/regexp2`，不包含具体业务规则、数据库或浏览器截图依赖。
+单包设计（`package moemoe`），仅依赖标准库、`github.com/coder/websocket` 与 `github.com/dlclark/regexp2`，不包含具体业务逻辑、数据库或浏览器截图依赖。
 
-## 特性
+- **协议端**：[`github.com/nicemoe/robot`](https://github.com/nicemoe/robot)
+- **Go 版本**：Go 1.23+
+- **许可证**：[MIT](LICENSE)
 
-- **标准 HTTP 接入**：`Server` 实现 `http.Handler`，可直接挂载到 `net/http` 路由并统一控制优雅关闭。
-- **多机器人连接与回执隔离**：按 `X-Bot-Id` 管理多条机器人连接，单连接独立读取循环，基于 `echo` 关联并发调用与回执，支持连接替换与断线清理。
-- **三阶段消息流水线**：按「活跃会话 → 命令匹配 → 未匹配兜底（`OnUnmatchedMessage`）」分发，同时支持旁路监听（`OnMessage` / `OnGroupAtMessage`）与通用通知事件（`OnEvent`）。
-- **命令与正则匹配**：支持主名、静态/动态别名、前缀、昵称、`ToMe` 控制、同步 `Invoke`、只读 `MatchCommand`、带超时保护的 `regexp2` 正则匹配及自动首尾字符预筛。
-- **引号感知参数解析**：`ParseArgs` 兼容单双引号与转义，未闭合引号或不完整转义明确返回错误。
-- **组合权限谓词**：内置 `Everybody`、`Nobody`、`Group`、`Private`、`GroupOwner`、`GroupAdmin`、`Superuser`，支持 `And` / `Or` / `Not` 短路组合。
-- **多轮交互会话**：支持 `user` / `scene` 作用域的 `Capture` 与 `PromptText`，支持每次等待独立超时、排队保留与断线自动唤醒。
-- **组合消息与主动发送**：支持 `Text`、`At`、`Image`（自动 URL 转存）、`Markdown` 组合发送，以及群主动推送 `SendGroup`。
-- **托管后台任务与定时计划**：提供应用级任务 `StartTask`、连接级任务 `StartBotTask` / `event.StartTask` 与按周/时/分调度的 `Schedule`，随连接或服务生命周期统一取消并等待退出。
-- **统一结构化日志**：内置基于 `log/slog` 的终端彩色日志处理器 `SetupLogging` / `NewLogHandler`。
+---
 
-## 环境要求
+## 核心特性
 
-- Go 1.23+
+- **标准 HTTP 接入**：`Server` 实现 `http.Handler`，可直接挂载至 `net/http` 并统一控制优雅关闭。
+- **多机器人连接与回执隔离**：按 `X-Bot-Id` 托管多条 WebSocket 连接，单连接独立读取循环，基于 `echo` 关联并发调用与回执，断线自动清理。
+- **清晰的消息流水线**：旁路监听并发运行；主链路严格按「活跃会话 → 命令/正则 → 未匹配兜底」顺序分发。
+- **命令、正则与参数**：支持主名/别名/前缀/昵称、`ToMe`（自动排除 `@全体成员`）、带超时保护与自动首尾预筛的 `regexp2` 正则，以及引号感知参数解析 `ParseArgs`。
+- **权限、会话与消息**：内置可组合权限谓词（`And`/`Or`/`Not`）、支持超时与排队的多轮会话（`Capture`/`PromptText`），支持 `Text`/`At`/`Image`/`Markdown` 组合发送与群主动推送。
+- **任务、定时与日志**：提供应用级/连接级后台任务（`StartTask`/`StartBotTask`）、周/时/分定时计划（`Schedule`）与 `slog` 彩色日志处理器。
+
+---
 
 ## 安装
 
 ```bash
-go get github.com/nicemoe/moemoe
+go get github.com/nicemoe/moemoe@v0.1.1
 ```
+
+---
 
 ## 快速开始
 
-完整可编译示例见 [examples/echo/main.go](examples/echo/main.go)：
+完整可运行示例见 [examples/echo/main.go](examples/echo/main.go)：
 
 ```go
 package main
@@ -37,7 +39,6 @@ package main
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -55,64 +56,57 @@ func main() {
 	_ = bot.SetCommandMatching([]string{"/", ""}, []string{"萌萌"})
 	_ = bot.SetCommandToMe(false)
 
-	// 注册带别名与权限的命令
+	// 1. 注册带别名与权限的命令
 	_ = bot.RegisterCommand(moemoe.Command{
 		Name:       "ping",
 		Aliases:    []string{"测活"},
 		Permission: moemoe.Group,
 		Denied:     "仅支持群聊使用",
-		Handler: func(ctx context.Context, event *moemoe.MessageEvent, input moemoe.CommandInput) error {
-			args, err := moemoe.ParseArgs(input.Raw)
+		Handler: func(ctx context.Context, ev *moemoe.MessageEvent, in moemoe.CommandInput) error {
+			args, err := moemoe.ParseArgs(in.Raw)
 			if err != nil {
-				_, sendErr := event.SendText(ctx, "参数格式错误："+err.Error())
+				_, sendErr := ev.SendText(ctx, "参数格式错误："+err.Error())
 				return sendErr
 			}
 			reply := "pong"
 			if rest := args.Rest(0); rest != "" {
-				reply = fmt.Sprintf("pong: %s", rest)
+				reply += ": " + rest
 			}
-			_, err = event.SendText(ctx, reply)
+			_, err = ev.SendText(ctx, reply)
 			return err
 		},
 	})
 
-	// 注册多轮交互命令
-	_ = bot.OnCommand("ask", func(ctx context.Context, event *moemoe.MessageEvent, _ moemoe.CommandInput) error {
-		reply, err := event.PromptText(ctx, "请输入你的名字（30秒内有效）：", "user", 30*time.Second, nil)
+	// 2. 注册多轮交互会话
+	_ = bot.OnCommand("ask", func(ctx context.Context, ev *moemoe.MessageEvent, _ moemoe.CommandInput) error {
+		ans, err := ev.PromptText(ctx, "请输入你的名字（30秒内有效）：", "user", 30*time.Second, nil)
 		if err != nil {
 			if errors.Is(err, context.DeadlineExceeded) {
-				_, sendErr := event.SendText(ctx, "已超时取消")
+				_, sendErr := ev.SendText(ctx, "已超时取消")
 				return sendErr
 			}
 			return err
 		}
-		_, err = reply.SendText(ctx, "你好，"+reply.Text())
+		_, err = ans.SendText(ctx, "你好，"+ans.Text())
 		return err
 	})
 
-	// 命令未命中时的兜底回调（例如自然语言对话）
-	_ = bot.OnUnmatchedMessage(func(ctx context.Context, event *moemoe.MessageEvent) error {
-		if !event.ToMe() {
+	// 3. 命令未命中时的兜底回调（如自然语言对话）
+	_ = bot.OnUnmatchedMessage(func(ctx context.Context, ev *moemoe.MessageEvent) error {
+		if !ev.ToMe() {
 			return nil
 		}
-		_, err := event.SendText(ctx, "收到："+event.Text())
+		_, err := ev.SendText(ctx, "收到："+ev.Text())
 		return err
 	})
 
 	mux := http.NewServeMux()
 	mux.Handle("/ws", bot)
-
-	srv := &http.Server{
-		Addr:              ":8080",
-		Handler:           mux,
-		ReadHeaderTimeout: 10 * time.Second,
-	}
+	srv := &http.Server{Addr: ":8080", Handler: mux, ReadHeaderTimeout: 10 * time.Second}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-
 	go func() {
-		slog.Info("moemoe server listening", "addr", srv.Addr)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			slog.Error("http server failed", "err", err)
 			stop()
@@ -127,38 +121,52 @@ func main() {
 }
 ```
 
-## 消息分发顺序
+---
 
-收到一条 `GROUP_AT_MESSAGE_CREATE`、`GROUP_MESSAGE_CREATE` 或 `C2C_MESSAGE_CREATE` 消息后：
+## 消息分发流水线
 
-1. **旁路监听（并发）**：已注册的 `OnMessage` / `OnGroupAtMessage` 独立并发触发，互不阻塞，也不受会话或命令消费影响（适合群成员记录、日志统计等旁路逻辑）。
-2. **活跃会话（优先消费）**：若当前连接、场景与用户存在匹配的活跃 `Session`，消息投递给该会话并结束本次命令分发。
-3. **命令匹配**：先按昵称/前缀匹配命令主名与别名，未命中时再按注册顺序匹配 `Patterns` 正则；命中后执行 `ToMe` 与 `Permission` 检查并调用 `Handler`。
-4. **未匹配兜底（串行）**：未被会话消费且未命中可触发命令时，按注册顺序串行执行 `OnUnmatchedMessage`，首个返回错误的回调会中止后续兜底。
+收到群聊或私聊消息（`GROUP_AT_MESSAGE_CREATE` / `GROUP_MESSAGE_CREATE` / `C2C_MESSAGE_CREATE`）后：
+
+```text
+收到消息
+  ├─▶ 旁路监听（并发）：OnMessage / OnGroupAtMessage（不阻塞主链路）
+  └─▶ 主分发链路：
+        1. 活跃 Session（匹配则消费并结束）
+        2. 命令匹配（名称/别名优先 → 正则匹配 → ToMe 与权限校验 → Handler）
+        3. 未匹配兜底（按注册顺序串行执行 OnUnmatchedMessage）
+```
 
 非消息通知事件（如 `GROUP_ADD_ROBOT`、`GROUP_JOIN_REQUEST`、`GROUP_MEMBER_ADD`）通过 `OnEvent` 独立分发。
 
-## 核心能力速查
+---
 
-| 能力 | 主要接口 |
+## API 速查
+
+| 模块 | 主要接口 |
 |---|---|
-| 服务与连接 | `NewServer`、`(*Server).ServeHTTP`、`(*Server).Close`、`(*Server).Bot`、`(*Server).Bots` |
+| 服务与连接 | `NewServer`、`(*Server).ServeHTTP`、`(*Server).Close`、`Bot`、`Bots` |
 | 协议调用 | `(*Server).Call`、`(*MessageEvent).Call`、`(*Event).Call`、`Call`、`Result`、`CallError` |
 | 事件监听 | `OnMessage`、`OnGroupAtMessage`、`OnUnmatchedMessage`、`OnEvent`、`SetAllowBotMessages` |
 | 命令与匹配 | `RegisterCommand`、`OnCommand`、`OnCommandWithAliases`、`AliasCommand`、`SetCommandMatching`、`SetCommandToMe`、`MatchCommand`、`CommandName`、`Invoke` |
-| 参数与权限 | `ParseArgs`、`Args.Get`、`Args.Rest`、`Permission`、`SetSuperusers` |
+| 参数与权限 | `ParseArgs`、`Args.Get`、`Args.Rest`、`Permission`（`Everybody`/`Nobody`/`Group`/`Private`/`GroupOwner`/`GroupAdmin`/`Superuser`）、`SetSuperusers` |
 | 交互会话 | `(*MessageEvent).Capture`、`(*MessageEvent).PromptText`、`(*Session).Wait`、`(*Session).Close` |
 | 消息发送 | `SendText`、`SendImage`、`SendMarkdown`、`Send`、`(*Server).SendGroup`、`Text`/`At`/`Image`/`Markdown` |
 | 任务与定时 | `StartTask`、`StartBotTask`、`(*MessageEvent).StartTask`、`(*Event).StartTask`、`Schedule` |
 | 日志 | `SetupLogging`、`NewLogHandler` |
 
-## 协议说明
+---
 
-`moemoe` 作为应用端接入 [`robot`](https://github.com/nicemoe/robot) 协议端发起的 WebSocket 连接：
+## 协议约定
 
-- 鉴权请求头：`Authorization: Bearer <accessToken>`（`accessToken` 为空时不校验）与 `X-Bot-Id: <botID>`
-- 上行帧：`ready`、`event`、`result`
-- 下行帧：`call`（携带 `echo`、`method`、`path`、`body`、`passive`）
+`moemoe` 作为应用端接收 [`robot`](https://github.com/nicemoe/robot) 发起的反向 WebSocket 连接：
+
+| 项目 | 说明 |
+|---|---|
+| 握手头 | `X-Bot-Id: <botID>`、`Authorization: Bearer <accessToken>`（令牌留空时不校验） |
+| 上行帧（robot → moemoe） | `ready`（连接就绪）、`event`（QQ 事件）、`result`（调用回执） |
+| 下行帧（moemoe → robot） | `call`（含 `echo`、`method`、`path`、`body`、`passive`） |
+
+---
 
 ## 开发与测试
 
@@ -167,8 +175,8 @@ go test -race ./...
 go vet ./...
 ```
 
+---
+
 ## 许可证
 
-本项目采用 [MIT License](LICENSE)。
-
-正则引擎依赖 [`github.com/dlclark/regexp2`](https://github.com/dlclark/regexp2)，其许可证副本保留在 [LICENSE.regexp2](LICENSE.regexp2)。
+本项目采用 [MIT License](LICENSE)。正则依赖 [`github.com/dlclark/regexp2`](https://github.com/dlclark/regexp2) 的许可证副本见 [LICENSE.regexp2](LICENSE.regexp2)。
