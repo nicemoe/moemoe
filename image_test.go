@@ -10,7 +10,7 @@ import (
 
 	"github.com/coder/websocket/wsjson"
 
-	"moemoe"
+	"github.com/nicemoe/moemoe"
 )
 
 // 请求与回执结构依据 QQ 官方群聊富媒体文档和 moemoe 0.0.8，URL 与标识均为测试值。

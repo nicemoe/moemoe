@@ -10,7 +10,7 @@ import (
 
 	"github.com/coder/websocket/wsjson"
 
-	"moemoe"
+	"github.com/nicemoe/moemoe"
 )
 
 // 请求字段依据 QQ 官方群消息文档和 moemoe 0.0.8；回执为本地模拟值。

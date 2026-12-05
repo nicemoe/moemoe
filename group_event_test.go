@@ -10,7 +10,7 @@ import (
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
 
-	"moemoe"
+	"github.com/nicemoe/moemoe"
 )
 
 func TestOnEventGroupNotificationsAndEventIDSend(t *testing.T) {

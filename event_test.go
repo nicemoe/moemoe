@@ -14,7 +14,7 @@ import (
 
 	"github.com/coder/websocket"
 
-	"moemoe"
+	"github.com/nicemoe/moemoe"
 )
 
 // 字段来自 robot 的 PROTOCOL.md、wire/frame_test.go、main.go 和 moemoe 的事件样本，标识均为测试值。

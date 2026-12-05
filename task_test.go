@@ -16,7 +16,7 @@ import (
 
 	"github.com/coder/websocket"
 
-	"moemoe"
+	"github.com/nicemoe/moemoe"
 )
 
 func dialTaskRobot(t *testing.T, srv *httptest.Server, botID, token string) *websocket.Conn {

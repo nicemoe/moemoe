@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"moemoe"
+	"github.com/nicemoe/moemoe"
 )
 
 var referencePermissions = map[string]moemoe.Permission{

@@ -14,7 +14,7 @@ import (
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
 
-	"moemoe"
+	"github.com/nicemoe/moemoe"
 )
 
 func TestSessionsMatchBeforeCommandsAndCallbacks(t *testing.T) {

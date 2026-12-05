@@ -13,7 +13,7 @@ import (
 
 	"github.com/coder/websocket"
 
-	"moemoe"
+	"github.com/nicemoe/moemoe"
 )
 
 func TestServerHandshake(t *testing.T) {

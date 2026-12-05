@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"moemoe"
+	"github.com/nicemoe/moemoe"
 )
 
 func TestInvokeMatchesPythonReference(t *testing.T) {

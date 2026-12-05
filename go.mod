@@ -1,4 +1,4 @@
-module moemoe
+module github.com/nicemoe/moemoe
 
 go 1.23.0
 

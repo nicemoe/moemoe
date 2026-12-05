@@ -67,7 +67,7 @@ func TestLogHandlerColorAndPlain(t *testing.T) {
 	t.Run("plain buffer has no ansi escape codes", func(t *testing.T) {
 		var buf bytes.Buffer
 		h := NewLogHandler(&buf, nil)
-		r := slog.NewRecord(ts, slog.LevelInfo, "[Seasun] Seasun server listening on http://127.0.0.1:8000/ws", 0)
+		r := slog.NewRecord(ts, slog.LevelInfo, "[Bot] Server listening on http://127.0.0.1:8000/ws", 0)
 		if err := h.Handle(context.Background(), r); err != nil {
 			t.Fatal(err)
 		}
@@ -75,7 +75,7 @@ func TestLogHandlerColorAndPlain(t *testing.T) {
 		if strings.Contains(got, "\x1b[") {
 			t.Fatalf("非终端输出不应含 ANSI 转义码: %q", got)
 		}
-		want := "[2026-11-27 01:20:30.100] [moemoe] [INFO] [Seasun] Seasun server listening on http://127.0.0.1:8000/ws\n"
+		want := "[2026-11-27 01:20:30.100] [moemoe] [INFO] [Bot] Server listening on http://127.0.0.1:8000/ws\n"
 		if got != want {
 			t.Fatalf("got %q; want %q", got, want)
 		}

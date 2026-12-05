@@ -7,7 +7,7 @@ import (
 
 // Permission 同步判断事件是否有权执行命令，superusers 是本次检查的超级用户列表副本。
 // 自定义谓词应快速返回；panic 由消息回调边界记录并终止本次命令。
-// 规则依据 Python moemoe 0.0.8 的 permission.py，许可证见 LICENSE.moemoe。
+// 规则依据 Python moemoe 0.0.8 的 permission.py，许可证见 LICENSE。
 type Permission func(event *MessageEvent, superusers []string) bool
 
 // And 组合两项权限，左侧未通过时不执行右侧。

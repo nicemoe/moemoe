@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"moemoe"
+	"github.com/nicemoe/moemoe"
 )
 
 func TestCommandArgumentsAndTextReply(t *testing.T) {
@@ -141,7 +141,7 @@ func TestCommandArgumentsAndTextReply(t *testing.T) {
 	}
 }
 
-// 对应 seasun 欢迎语的 rest()、服务器后查询文本的 rest(1) 和激活码备注的 rest(2)。
+// 对应自由文本的 rest()、首参之后查询文本的 rest(1) 和多参之后备注的 rest(2)。
 func TestCommandFreeTextReply(t *testing.T) {
 	for _, tc := range []struct {
 		name  string

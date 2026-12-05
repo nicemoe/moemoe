@@ -173,7 +173,7 @@ func (s *Session) closeLocked() {
 	close(s.changed)
 }
 
-// 会话键、优先顺序及排队语义依据 Python moemoe 0.0.8 的 session.py，许可证见 LICENSE.moemoe。
+// 会话键、优先顺序及排队语义依据 Python moemoe 0.0.8 的 session.py，许可证见 LICENSE。
 func messageSessionKey(event *MessageEvent, scope string) sessionKey {
 	kind, target := event.scene()
 	key := sessionKey{scope: scope, kind: kind, target: target}

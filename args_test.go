@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"moemoe"
+	"github.com/nicemoe/moemoe"
 )
 
 // 样本来自安装版 Python moemoe 0.0.8 的 Args 和 shlex 实际执行，源码哈希保存在样本中。

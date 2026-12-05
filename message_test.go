@@ -11,7 +11,7 @@ import (
 
 	"github.com/coder/websocket/wsjson"
 
-	"moemoe"
+	"github.com/nicemoe/moemoe"
 )
 
 // 请求与回执字段依据 robot/PROTOCOL.md 的文本回复样本，凭据使用行为依据 relay_test.go。
