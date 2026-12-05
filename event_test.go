@@ -6,9 +6,11 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"net"
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/coder/websocket"
 
@@ -394,6 +396,210 @@ func TestQuotedAndAttachmentsReadFromEvent(t *testing.T) {
 	if ev3.MsgIdx() != "" || ev3.RefMsgIdx() != "" || ev3.Quoted() != nil {
 		t.Fatalf("无引用场景应返回空值: msg=%q ref=%q quoted=%s", ev3.MsgIdx(), ev3.RefMsgIdx(), ev3.Quoted())
 	}
+}
+
+func TestGroupMessageMentionsIsYouBeforeReady(t *testing.T) {
+	backend, url, ctx := newCallServer(t)
+	if err := backend.SetCommandMatching([]string{""}, nil); err != nil {
+		t.Fatal(err)
+	}
+	matched := make(chan string, 2)
+	if err := backend.OnCommand("绑定区服", func(_ context.Context, event *moemoe.MessageEvent, input moemoe.CommandInput) error {
+		if !event.ToMe() {
+			t.Error("mentions.is_you=true 时 ToMe 应为 true")
+		}
+		matched <- input.Raw
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	received := make(chan *moemoe.MessageEvent, 2)
+	if err := backend.OnMessage(func(_ context.Context, event *moemoe.MessageEvent) error {
+		received <- event
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	peer := dialCallPeer(t, ctx, url, "test-bot")
+	// 故意不发带 openid 的 ready 帧，模拟首次启动 Bot.OpenID 为空。
+	writeEventFrame(t, ctx, peer, `{"type":"robot","event":"ready","data":{"bot":"test-bot","app_id":"ready-app","name":"萌萌","openid":""}}`)
+
+	// 1. mentions 中 is_you=true 且同时 @ 了其他人：只剥离机器人自身提及并正确匹配命令。
+	selfMentionFrame := `{"type":"event","app_id":"event-app","payload":{"id":"ev-m1","t":"GROUP_MESSAGE_CREATE","d":{"id":"msg-m1","group_openid":"group-test","content":"<@F88351C19531DC0E23E3EA465C41F37A> 绑定区服 幽月轮 <@OTHER123>","author":{"member_openid":"sender-test"},"mentions":[{"id":"F88351C19531DC0E23E3EA465C41F37A","member_openid":"F88351C19531DC0E23E3EA465C41F37A","is_you":true,"bot":true,"username":"萌萌"},{"id":"OTHER123","member_openid":"OTHER123","is_you":false}]}}}`
+	writeEventFrame(t, ctx, peer, selfMentionFrame)
+	ev1 := receiveMessage(t, ctx, received)
+	if !ev1.ToMe() || ev1.Text() != "绑定区服 幽月轮 <@OTHER123>" {
+		t.Fatalf("is_you=true 处理异常: toMe=%v text=%q", ev1.ToMe(), ev1.Text())
+	}
+	select {
+	case args := <-matched:
+		if args != "幽月轮 <@OTHER123>" {
+			t.Fatalf("命令参数不符: %q", args)
+		}
+	case <-ctx.Done():
+		t.Fatal("未触发命令")
+	}
+
+	// 2. 只 @ 了其他人（is_you=false）：ToMe 必须为 false，且不得剥离他人的 @。
+	otherMentionFrame := `{"type":"event","app_id":"event-app","payload":{"id":"ev-m2","t":"GROUP_MESSAGE_CREATE","d":{"id":"msg-m2","group_openid":"group-test","content":"<@OTHER123> 绑定区服 幽月轮","author":{"member_openid":"sender-test"},"mentions":[{"id":"OTHER123","member_openid":"OTHER123","is_you":false}]}}}`
+	writeEventFrame(t, ctx, peer, otherMentionFrame)
+	ev2 := receiveMessage(t, ctx, received)
+	if ev2.ToMe() || ev2.Text() != "<@OTHER123> 绑定区服 幽月轮" {
+		t.Fatalf("is_you=false 不应误判或剥离: toMe=%v text=%q", ev2.ToMe(), ev2.Text())
+	}
+}
+
+func TestAllowBotMessages(t *testing.T) {
+	botFrame := `{"type":"event","app_id":"102134274","payload":{"id":"ev-bot-1","op":0,"s":3,"t":"GROUP_MESSAGE_CREATE","d":{"id":"msg-bot-1","group_openid":"group-test","group_name":"测试群","content":"/ping bot","author":{"id":"bot-author","member_openid":"bot-author","nickname":"萌萌","member_nickname":"萌萌","member_role":"member","bot":true}}}}`
+	humanFrame := `{"type":"event","app_id":"102134274","payload":{"id":"ev-human-1","op":0,"s":4,"t":"GROUP_MESSAGE_CREATE","d":{"id":"msg-human-1","group_openid":"group-test","group_name":"测试群","content":"/ping human","author":{"id":"human-author","member_openid":"human-author","nickname":"真人","member_nickname":"真人","member_role":"member","bot":false}}}}`
+
+	t.Run("default allows bot messages", func(t *testing.T) {
+		backend, url, ctx := newCallServer(t)
+		if err := backend.SetCommandToMe(false); err != nil {
+			t.Fatal(err)
+		}
+		received := make(chan *moemoe.MessageEvent, 2)
+		if err := backend.OnMessage(func(_ context.Context, event *moemoe.MessageEvent) error {
+			received <- event
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+		cmdArgs := make(chan string, 2)
+		if err := backend.OnCommand("ping", func(_ context.Context, _ *moemoe.MessageEvent, input moemoe.CommandInput) error {
+			cmdArgs <- input.Raw
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+
+		peer := dialCallPeer(t, ctx, url, "test-bot")
+		writeEventFrame(t, ctx, peer, botFrame)
+
+		ev := receiveMessage(t, ctx, received)
+		if !ev.IsBot() || !ev.Data.Author.Bot {
+			t.Fatalf("author.bot=true 未正确解析: isBot=%v author=%+v", ev.IsBot(), ev.Data.Author)
+		}
+		select {
+		case got := <-cmdArgs:
+			if got != "bot" {
+				t.Fatalf("命令参数 = %q; want bot", got)
+			}
+		case <-ctx.Done():
+			t.Fatal("默认模式未执行机器人消息触发的命令")
+		}
+	})
+
+	t.Run("disabled keeps log and skips session, command and handlers", func(t *testing.T) {
+		var logBuf bytes.Buffer
+		prev := slog.Default()
+		slog.SetDefault(slog.New(moemoe.NewLogHandler(&logBuf, &slog.HandlerOptions{Level: slog.LevelInfo})))
+		t.Cleanup(func() { slog.SetDefault(prev) })
+
+		backend, url, ctx := newCallServer(t)
+		if err := backend.SetCommandToMe(false); err != nil {
+			t.Fatal(err)
+		}
+		if err := backend.SetAllowBotMessages(false); err != nil {
+			t.Fatal(err)
+		}
+		received := make(chan *moemoe.MessageEvent, 4)
+		if err := backend.OnMessage(func(_ context.Context, event *moemoe.MessageEvent) error {
+			received <- event
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+		cmdArgs := make(chan string, 4)
+		sessionGot := make(chan string, 2)
+		sessionReady := make(chan struct{})
+		if err := backend.OnCommand("start", func(cmdCtx context.Context, event *moemoe.MessageEvent, _ moemoe.CommandInput) error {
+			session, err := event.Capture(cmdCtx, "scene", 5*time.Second, nil)
+			if err != nil {
+				return err
+			}
+			defer session.Close()
+			close(sessionReady)
+			reply, err := session.Wait(cmdCtx)
+			if err != nil {
+				return err
+			}
+			sessionGot <- reply.Data.Content
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+		if err := backend.OnCommand("ping", func(_ context.Context, _ *moemoe.MessageEvent, input moemoe.CommandInput) error {
+			cmdArgs <- input.Raw
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+
+		peer := dialCallPeer(t, ctx, url, "test-bot")
+		// 先用真人消息开启群会话。
+		startFrame := `{"type":"event","app_id":"102134274","payload":{"id":"ev-start","t":"GROUP_MESSAGE_CREATE","d":{"id":"msg-start","group_openid":"group-test","content":"/start","author":{"id":"human-author","member_openid":"human-author"}}}}`
+		writeEventFrame(t, ctx, peer, startFrame)
+		_ = receiveMessage(t, ctx, received)
+		select {
+		case <-sessionReady:
+		case <-ctx.Done():
+			t.Fatal("群会话未开启")
+		}
+
+		// 发送机器人消息：应保留收到消息日志，但不消耗会话、不触发命令、不触发 OnMessage。
+		writeEventFrame(t, ctx, peer, botFrame)
+		select {
+		case ev := <-received:
+			t.Fatalf("禁用机器人消息后仍触发 OnMessage: %+v", ev)
+		case got := <-cmdArgs:
+			t.Fatalf("禁用机器人消息后仍触发命令: %q", got)
+		case got := <-sessionGot:
+			t.Fatalf("禁用机器人消息后仍被会话消耗: %q", got)
+		case <-time.After(100 * time.Millisecond):
+		}
+
+		// 随后发送真人消息：先被群会话正常接收；再发一条真人命令应正常触发 OnMessage 与命令。
+		writeEventFrame(t, ctx, peer, humanFrame)
+		select {
+		case got := <-sessionGot:
+			if got != "/ping human" {
+				t.Fatalf("会话收到内容 = %q; want /ping human", got)
+			}
+		case <-ctx.Done():
+			t.Fatal("真人消息未被群会话接收")
+		}
+
+		humanFrame2 := strings.Replace(humanFrame, "msg-human-1", "msg-human-2", 1)
+		writeEventFrame(t, ctx, peer, humanFrame2)
+		ev := receiveMessage(t, ctx, received)
+		if ev.IsBot() {
+			t.Fatal("真人消息 IsBot 应为 false")
+		}
+		select {
+		case got := <-cmdArgs:
+			if got != "human" {
+				t.Fatalf("真人命令参数 = %q; want human", got)
+			}
+		case <-ctx.Done():
+			t.Fatal("真人命令未触发")
+		}
+
+		if !strings.Contains(logBuf.String(), "/ping bot") {
+			t.Fatalf("忽略机器人消息时未保留收消息日志: %s", logBuf.String())
+		}
+	})
+
+	t.Run("closed server returns ErrClosed", func(t *testing.T) {
+		backend := moemoe.NewServer("")
+		if err := backend.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if err := backend.SetAllowBotMessages(false); !errors.Is(err, net.ErrClosed) {
+			t.Fatalf("已关闭服务应返回 net.ErrClosed: %v", err)
+		}
+	})
 }
 
 func writeEventFrame(t *testing.T, ctx context.Context, peer callPeer, frame string) {

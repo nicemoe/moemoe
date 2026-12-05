@@ -10,11 +10,48 @@ import (
 	"net"
 	"slices"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/dlclark/regexp2"
+	"github.com/dlclark/regexp2/syntax"
 )
+
+// regexp2 v1.12.0 的全局 fastclock 闲置停表后，多协程并发调用 makeDeadline 可能让后续协程拿到停表前的旧 deadline 并触发假超时。
+// 每次正则匹配前按间隔在互斥锁内预热一次空匹配，保证并发进入引擎前时钟已处于运行态。
+const (
+	regexpClockWarmupInterval = time.Second
+	regexpClockProbeTimeout   = 2 * time.Second
+)
+
+var (
+	regexpClockBase   = time.Now()
+	regexpClockMu     sync.Mutex
+	regexpClockWarmup atomic.Int64 // 自 regexpClockBase 起的单调纳秒数加 1；0 表示尚未预热
+	regexpClockProbe  = func() *regexp2.Regexp {
+		pattern := regexp2.MustCompile("", regexp2.None)
+		pattern.MatchTimeout = regexpClockProbeTimeout
+		return pattern
+	}()
+)
+
+func ensureRegexpClock() {
+	now := time.Since(regexpClockBase)
+	if warmed := regexpClockWarmup.Load(); warmed > 0 && now-time.Duration(warmed-1) < regexpClockWarmupInterval {
+		return
+	}
+	regexpClockMu.Lock()
+	defer regexpClockMu.Unlock()
+	now = time.Since(regexpClockBase)
+	if warmed := regexpClockWarmup.Load(); warmed > 0 && now-time.Duration(warmed-1) < regexpClockWarmupInterval {
+		return
+	}
+	_, _ = regexpClockProbe.MatchRunes(nil)
+	regexpClockWarmup.Store(int64(time.Since(regexpClockBase)) + 1)
+}
 
 // ErrCommandNotFound 表示指定的命令名或别名未注册。
 var ErrCommandNotFound = errors.New("命令未注册")
@@ -68,10 +105,93 @@ type Command struct {
 	Denied string
 }
 
+type compiledPattern struct {
+	re         *regexp2.Regexp
+	startChars *syntax.Prefix // 严格锚定开头（\A / ^ / \G）时的首字符集合；nil 表示无法预筛
+	endChars   *syntax.Prefix // 严格锚定结尾（\z）时的尾字符集合；nil 表示无法预筛
+}
+
+func compilePattern(expression string, timeout time.Duration) (compiledPattern, error) {
+	re, err := regexp2.Compile(expression, regexp2.None)
+	if err != nil {
+		return compiledPattern{}, err
+	}
+	re.MatchTimeout = timeout
+	// regexp2 v1.12.0 的 syntax.getFirstCharsPrefix 对单分支条件组 (?(...)...) 存在漏标 nullable 的缺陷，保守跳过预筛。
+	if strings.Contains(expression, "(?(") {
+		return compiledPattern{re: re}, nil
+	}
+	var startChars, endChars *syntax.Prefix
+	if tree, parseErr := syntax.Parse(expression, 0); parseErr == nil {
+		if code, writeErr := syntax.Write(tree); writeErr == nil &&
+			code.Anchors&(syntax.AnchorBeginning|syntax.AnchorStart) != 0 &&
+			code.FcPrefix != nil && !hasHighNotOne(code) {
+			startChars = code.FcPrefix
+		}
+	}
+	if rtlTree, parseErr := syntax.Parse(expression, syntax.RightToLeft); parseErr == nil {
+		if rtlCode, writeErr := syntax.Write(rtlTree); writeErr == nil &&
+			rtlCode.Anchors&syntax.AnchorEnd != 0 &&
+			rtlCode.FcPrefix != nil && !hasHighNotOne(rtlCode) {
+			endChars = rtlCode.FcPrefix
+		}
+	}
+	return compiledPattern{re: re, startChars: startChars, endChars: endChars}, nil
+}
+
+// hasHighNotOne 检测 regexp2 v1.12.0 中 Notone* 操作数 >= U+FFFF 时的范围截断缺陷（prefix.go:292）。
+func hasHighNotOne(code *syntax.Code) bool {
+	codes := code.Codes
+	for i := 0; i < len(codes); {
+		op := syntax.InstOp(codes[i]) & syntax.Mask
+		switch op {
+		case syntax.Notone:
+			if i+1 < len(codes) && codes[i+1] >= 0xFFFF {
+				return true
+			}
+			i += 2
+		case syntax.Notonerep, syntax.Notoneloop, syntax.Notonelazy:
+			if i+1 < len(codes) && codes[i+1] >= 0xFFFF {
+				return true
+			}
+			i += 3
+		case syntax.Onerep, syntax.Setrep, syntax.Oneloop, syntax.Setloop, syntax.Onelazy, syntax.Setlazy,
+			syntax.Capturemark, syntax.Branchcount, syntax.Lazybranchcount:
+			i += 3
+		case syntax.One, syntax.Multi, syntax.Ref, syntax.Testref, syntax.Goto, syntax.Nullcount, syntax.Setcount,
+			syntax.Lazybranch, syntax.Branchmark, syntax.Lazybranchmark, syntax.Prune, syntax.Set:
+			i += 2
+		default:
+			i++
+		}
+	}
+	return false
+}
+
+func (p compiledPattern) mayMatch(empty bool, firstRune, lastRune rune) bool {
+	if empty {
+		return p.startChars == nil && p.endChars == nil
+	}
+	return prefixAllows(p.startChars, firstRune) && prefixAllows(p.endChars, lastRune)
+}
+
+func prefixAllows(prefix *syntax.Prefix, r rune) bool {
+	if prefix == nil {
+		return true
+	}
+	// 局部 (?i) 与大小写敏感分支混用时，addLowercase 不会扩展类别或高码位范围，需同时检查原字符与小写字符。
+	if prefix.CaseInsensitive {
+		if lower := unicode.ToLower(r); lower != r && prefix.PrefixSet.CharIn(lower) {
+			return true
+		}
+	}
+	return prefix.PrefixSet.CharIn(r)
+}
+
 type command struct {
 	name       string
 	handler    func(context.Context, *MessageEvent, CommandInput) error
-	patterns   []*regexp2.Regexp
+	patterns   []compiledPattern
 	toMe       bool
 	permission Permission
 	denied     string
@@ -106,13 +226,12 @@ func (s *Server) RegisterCommand(config Command) error {
 	if len(config.Patterns) > 0 && (config.PatternTimeout <= 0 || config.PatternTimeout == time.Duration(math.MaxInt64)) {
 		return errors.New("配置正则时 PatternTimeout 必须为正的有限时长")
 	}
-	patterns := make([]*regexp2.Regexp, 0, len(config.Patterns))
+	patterns := make([]compiledPattern, 0, len(config.Patterns))
 	for index, expression := range config.Patterns {
-		pattern, err := regexp2.Compile(expression, regexp2.None)
+		pattern, err := compilePattern(expression, config.PatternTimeout)
 		if err != nil {
 			return fmt.Errorf("编译命令 %q 的第 %d 个正则: %w", config.Name, index+1, err)
 		}
-		pattern.MatchTimeout = config.PatternTimeout
 		patterns = append(patterns, pattern)
 	}
 
@@ -142,9 +261,12 @@ func (s *Server) RegisterCommand(config Command) error {
 	}
 	if s.commands == nil {
 		s.commands = make(map[string]*command)
-		s.messageHandlers = append(s.messageHandlers, messageHandler{handle: s.dispatchCommand})
 	}
+	s.ensureCommandDispatcherLocked()
 	maps.Copy(s.commands, pending)
+	if !toMe {
+		s.hasNonToMeCommand = true
+	}
 	if len(patterns) > 0 {
 		next := make([]*command, len(s.patternCommands)+1)
 		copy(next, s.patternCommands)
@@ -152,6 +274,37 @@ func (s *Server) RegisterCommand(config Command) error {
 		s.patternCommands = next
 	}
 	return nil
+}
+
+// OnUnmatchedMessage 注册命令未命中时的兜底消息回调（对齐 NoneBot1 的先命令、后自然语言流水线）。
+// 仅当消息未被活跃会话消费且未命中可触发的已注册命令时，按注册顺序串行执行，首个返回错误的回调会中止后续兜底。
+// 与 OnMessage（旁路监听，每条消息独立并发触发）互不影响。
+func (s *Server) OnUnmatchedMessage(handler func(context.Context, *MessageEvent) error) error {
+	if handler == nil {
+		return errors.New("消息回调不能为空")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.connections == nil {
+		return net.ErrClosed
+	}
+	s.ensureCommandDispatcherLocked()
+	next := make([]func(context.Context, *MessageEvent) error, len(s.fallbackHandlers)+1)
+	copy(next, s.fallbackHandlers)
+	next[len(s.fallbackHandlers)] = handler
+	s.fallbackHandlers = next
+	return nil
+}
+
+func (s *Server) ensureCommandDispatcherLocked() {
+	if s.commandDispatcherAdded {
+		return
+	}
+	s.commandDispatcherAdded = true
+	next := make([]messageHandler, len(s.messageHandlers)+1)
+	copy(next, s.messageHandlers)
+	next[len(s.messageHandlers)] = messageHandler{handle: s.dispatchCommand}
+	s.messageHandlers = next
 }
 
 // SetCommandToMe 设置后续注册命令的 ToMe 默认值；新服务默认为 true，不改变已注册命令。
@@ -256,14 +409,33 @@ func (s *Server) Invoke(ctx context.Context, event *MessageEvent, name, text str
 }
 
 func (s *Server) dispatchCommand(ctx context.Context, event *MessageEvent) error {
-	cmd, input, err := s.matchCommand(ctx, event.Text())
-	if err != nil || cmd == nil {
-		return err
+	s.mu.RLock()
+	hasCommands := len(s.commands) > 0
+	hasNonToMe := s.hasNonToMeCommand
+	fallbacks := s.fallbackHandlers
+	s.mu.RUnlock()
+
+	if hasCommands && (!event.IsGroup() || event.ToMe() || hasNonToMe) {
+		cmd, input, err := s.matchCommand(ctx, event.Text())
+		if err != nil {
+			return err
+		}
+		if cmd != nil && (!cmd.toMe || !event.IsGroup() || event.ToMe()) {
+			logInfo(func() string {
+				return fmt.Sprintf("[Bot %s] Message %s matched command %s", event.Bot.ID, eventLogID(event), cmd.name)
+			})
+			return s.executeCommand(ctx, event, cmd, input)
+		}
 	}
-	logInfo(func() string {
-		return fmt.Sprintf("[Bot %s] Message %s matched command %s", event.Bot.ID, eventLogID(event), cmd.name)
-	})
-	return s.executeCommand(ctx, event, cmd, input)
+	for _, fallback := range fallbacks {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if err := fallback(ctx, event); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // 匹配规则依据 Python moemoe 0.0.8 的 Registry.parse，许可证见 LICENSE.moemoe。
@@ -306,13 +478,26 @@ func (s *Server) matchCommand(ctx context.Context, text string) (*command, Comma
 	if len(commands) == 0 {
 		return nil, CommandInput{}, nil
 	}
-	runes := []rune(text)
+	textEmpty := text == ""
+	var firstRune, lastRune rune
+	if !textEmpty {
+		firstRune, _ = utf8.DecodeRuneInString(text)
+		lastRune, _ = utf8.DecodeLastRuneInString(text)
+	}
+	var runes []rune
 	for _, cmd := range commands {
 		for index, pattern := range cmd.patterns {
+			if !pattern.mayMatch(textEmpty, firstRune, lastRune) {
+				continue
+			}
 			if err := ctx.Err(); err != nil {
 				return nil, CommandInput{}, err
 			}
-			match, err := pattern.FindRunesMatch(runes)
+			if runes == nil {
+				ensureRegexpClock()
+				runes = []rune(text)
+			}
+			match, err := pattern.re.FindRunesMatch(runes)
 			if err == nil && match == nil {
 				continue
 			}

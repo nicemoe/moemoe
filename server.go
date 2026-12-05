@@ -24,32 +24,37 @@ type Server struct {
 	closeCtx    context.Context
 	closeCancel context.CancelFunc
 
-	mu               sync.RWMutex
-	connections      map[string]*connection // Close 开始后为 nil。
-	handlers         sync.WaitGroup
-	closeOnce        sync.Once
-	closeErr         error
-	messageHandlers  []messageHandler
-	eventHandlers    []eventHandler
-	commands         map[string]*command
-	patternCommands  []*command
-	commandPrefixes  []string
-	commandNicknames []string
-	commandToMe      bool
-	superusers       []string
-	sessionCount     atomic.Int64
+	mu                     sync.RWMutex
+	connections            map[string]*connection // Close 开始后为 nil。
+	handlers               sync.WaitGroup
+	closeOnce              sync.Once
+	closeErr               error
+	messageHandlers        []messageHandler
+	fallbackHandlers       []func(context.Context, *MessageEvent) error
+	eventHandlers          []eventHandler
+	commands               map[string]*command
+	patternCommands        []*command
+	commandPrefixes        []string
+	commandNicknames       []string
+	commandToMe            bool
+	hasNonToMeCommand      bool
+	commandDispatcherAdded bool
+	allowBotMessages       bool
+	superusers             []string
+	sessionCount           atomic.Int64
 }
 
 // NewServer 创建 robot 的 HTTP 处理器。accessToken 为空时不校验令牌。
 func NewServer(accessToken string) *Server {
 	closeCtx, closeCancel := context.WithCancel(context.Background())
 	return &Server{
-		accessToken:     accessToken,
-		closeCtx:        closeCtx,
-		closeCancel:     closeCancel,
-		connections:     make(map[string]*connection),
-		commandPrefixes: []string{"/"},
-		commandToMe:     true,
+		accessToken:      accessToken,
+		closeCtx:         closeCtx,
+		closeCancel:      closeCancel,
+		connections:      make(map[string]*connection),
+		commandPrefixes:  []string{"/"},
+		commandToMe:      true,
+		allowBotMessages: true,
 	}
 }
 
@@ -83,7 +88,19 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		return // Accept 已写入握手错误响应。
 	}
-	callbackCtx, cancel := context.WithCancelCause(r.Context())
+	ctx := r.Context()
+	readCtx, cancelRead := context.WithCancel(ctx)
+	defer cancelRead()
+	stopClose := context.AfterFunc(s.closeCtx, func() {
+		cancelRead()
+		// 强制打断已进入 coder/websocket 5 秒关闭握手的半开旧连接。
+		if capturer.conn != nil {
+			_ = capturer.conn.Close()
+		}
+	})
+	defer stopClose()
+
+	callbackCtx, cancel := context.WithCancelCause(ctx)
 	conn := &connection{
 		id: botID, ws: ws, server: s, ctx: callbackCtx, cancel: cancel,
 		waiting: make(map[string]chan callOutcome), info: BotInfo{ID: botID},
@@ -130,18 +147,6 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 		}()
 	}
-
-	ctx := r.Context()
-	readCtx, cancelRead := context.WithCancel(ctx)
-	defer cancelRead()
-	stopClose := context.AfterFunc(s.closeCtx, func() {
-		cancelRead()
-		// 强制打断已进入 coder/websocket 5 秒关闭握手的半开旧连接。
-		if capturer.conn != nil {
-			_ = capturer.conn.Close()
-		}
-	})
-	defer stopClose()
 
 	err = conn.read(readCtx)
 	if !conn.end(wrapDisconnect(err)) || ctx.Err() != nil || errors.Is(err, net.ErrClosed) {

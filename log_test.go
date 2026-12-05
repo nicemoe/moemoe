@@ -113,3 +113,127 @@ func TestLogHandlerColorAndPlain(t *testing.T) {
 		}
 	})
 }
+
+func TestFormatMessageLog(t *testing.T) {
+	id := messageLogID("msg-1")
+	cases := []struct {
+		name  string
+		event *MessageEvent
+		want  string
+	}{
+		{
+			name: "group with member nickname and group name",
+			event: &MessageEvent{
+				Bot: BotInfo{ID: "10203040"},
+				Data: MessageData{
+					ID:          "msg-1",
+					GroupOpenID: "GROUP_1",
+					GroupName:   "测试群",
+					Content:     "/今天日常",
+					Author: MessageAuthor{
+						ID:             "USER_A",
+						Nickname:       "QQ昵称",
+						MemberNickname: "小明",
+					},
+				},
+			},
+			want: "[Bot 10203040] Message " + id + " 小明[USER_A]@测试群[GROUP_1]: /今天日常",
+		},
+		{
+			name: "group without group name",
+			event: &MessageEvent{
+				Bot: BotInfo{ID: "10203040"},
+				Data: MessageData{
+					ID:          "msg-1",
+					GroupOpenID: "GROUP_1",
+					Content:     "/今天日常",
+					Author: MessageAuthor{
+						ID:       "USER_A",
+						Nickname: "小明",
+					},
+				},
+			},
+			want: "[Bot 10203040] Message " + id + " 小明[USER_A]@[GROUP_1]: /今天日常",
+		},
+		{
+			name: "group without user nickname",
+			event: &MessageEvent{
+				Bot: BotInfo{ID: "10203040"},
+				Data: MessageData{
+					ID:          "msg-1",
+					GroupOpenID: "GROUP_1",
+					GroupName:   "测试群",
+					Content:     "你好",
+					Author:      MessageAuthor{MemberOpenID: "USER_B"},
+				},
+			},
+			want: "[Bot 10203040] Message " + id + " [USER_B]@测试群[GROUP_1]: 你好",
+		},
+		{
+			name: "group without user nickname or group name",
+			event: &MessageEvent{
+				Bot: BotInfo{ID: "10203040"},
+				Data: MessageData{
+					ID:          "msg-1",
+					GroupOpenID: "GROUP_1",
+					Content:     "你好",
+					Author:      MessageAuthor{MemberOpenID: "USER_B"},
+				},
+			},
+			want: "[Bot 10203040] Message " + id + " [USER_B]@[GROUP_1]: 你好",
+		},
+		{
+			name: "group sanitizes newlines in nicknames and group name",
+			event: &MessageEvent{
+				Bot: BotInfo{ID: "10203040"},
+				Data: MessageData{
+					ID:          "msg-1",
+					GroupOpenID: "GROUP_1",
+					GroupName:   "第一行\r\n第二行",
+					Content:     "hi",
+					Author: MessageAuthor{
+						ID:             "USER_A",
+						MemberNickname: "名\n称",
+					},
+				},
+			},
+			want: "[Bot 10203040] Message " + id + " 名 称[USER_A]@第一行 第二行[GROUP_1]: hi",
+		},
+		{
+			name: "private with nickname",
+			event: &MessageEvent{
+				Bot: BotInfo{ID: "10203040"},
+				Data: MessageData{
+					ID:      "msg-1",
+					Content: "私聊",
+					Author: MessageAuthor{
+						UserOpenID:     "USER_C",
+						Nickname:       "团长",
+						MemberNickname: "群名片",
+					},
+				},
+			},
+			want: "[Bot 10203040] Message " + id + " 团长[USER_C]: 私聊",
+		},
+		{
+			name: "private without nickname",
+			event: &MessageEvent{
+				Bot: BotInfo{ID: "10203040"},
+				Data: MessageData{
+					ID:      "msg-1",
+					Content: "私聊",
+					Author:  MessageAuthor{UserOpenID: "USER_D"},
+				},
+			},
+			want: "[Bot 10203040] Message " + id + " [USER_D]: 私聊",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := formatMessageLog(tc.event); got != tc.want {
+				t.Fatalf("got  %q\nwant %q", got, tc.want)
+			}
+		})
+	}
+}

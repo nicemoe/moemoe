@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -274,5 +275,45 @@ func TestPatternReplyAndNestedInvoke(t *testing.T) {
 				t.Fatal("关闭后测试连接未退出")
 			}
 		})
+	}
+}
+
+func TestPatternMatchAfterIdleNoFalseTimeout(t *testing.T) {
+	backend := moemoe.NewServer("")
+	if err := backend.RegisterCommand(moemoe.Command{
+		Name:           "机器人开关",
+		Patterns:       []string{`\A(?<act>启用|停用)萌萌(?=[\s\x1c-\x1f]|\z)`},
+		PatternTimeout: 500 * time.Millisecond,
+		Handler:        func(context.Context, *moemoe.MessageEvent, moemoe.CommandInput) error { return nil },
+	}); err != nil {
+		t.Fatal(err)
+	}
+	// 使用以“启”开头但不匹配的文本，确保越过首字预筛、真实进入 regexp2 引擎以测试时钟唤醒竞态。
+	const input = `启用其他未知内容测试`
+	if name, _, err := backend.MatchCommand(context.Background(), input); err != nil || name != "" {
+		t.Fatalf("预热匹配失败: name=%q err=%v", name, err)
+	}
+	// 等待 regexp2 的 fastclock 后台时钟停表（含预热探针 2s+1.1s 余量），再超出 PatternTimeout 触发唤醒竞态窗口。
+	time.Sleep(3800 * time.Millisecond)
+
+	const workers = 128
+	start := make(chan struct{})
+	errs := make(chan error, workers)
+	var wg sync.WaitGroup
+	for range workers {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			if name, _, err := backend.MatchCommand(context.Background(), input); err != nil || name != "" {
+				errs <- fmt.Errorf("name=%q err=%w", name, err)
+			}
+		}()
+	}
+	close(start)
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Fatalf("闲置唤醒并发匹配出现误报: %v", err)
 	}
 }

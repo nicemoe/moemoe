@@ -88,7 +88,7 @@ func (e *MessageEvent) Send(ctx context.Context, message Message) ([]Result, err
 		return nil, ErrDisconnected
 	}
 	kind, target := e.scene()
-	return sendToConn(ctx, e.conn, kind, target, e.Data.ID, "", "Message "+eventLogID(e)+" reply", message)
+	return sendToConn(ctx, e.conn, kind, target, e.Data.ID, "", "Message "+eventLogID(e)+" completed", message)
 }
 
 // SendGroup 向指定机器人所在群主动发送组合消息，省略 msg_id 并携带 passive:"auto"。
@@ -103,10 +103,10 @@ func (s *Server) SendGroup(ctx context.Context, botID, groupOpenID string, messa
 	if conn == nil {
 		return nil, fmt.Errorf("机器人 %q 发送群消息 %s: %w", botID, groupOpenID, ErrDisconnected)
 	}
-	return sendToConn(ctx, conn, "groups", groupOpenID, "", "", "Group "+groupOpenID+" message", message)
+	return sendToConn(ctx, conn, "groups", groupOpenID, "", "", "Group "+groupOpenID+" message sent", message)
 }
 
-func sendToConn(ctx context.Context, conn *connection, kind, target, msgID, eventID, logLabel string, message Message) ([]Result, error) {
+func sendToConn(ctx context.Context, conn *connection, kind, target, msgID, eventID, logText string, message Message) ([]Result, error) {
 	var texts strings.Builder
 	var images []string
 	var hasMarkdown, everyone, verifyImage bool
@@ -182,7 +182,7 @@ func sendToConn(ctx context.Context, conn *connection, kind, target, msgID, even
 
 	results := make([]Result, 0, len(bodies))
 	for _, body := range bodies {
-		res, err := sendPayload(ctx, conn, kind, target, logLabel, body)
+		res, err := sendPayload(ctx, conn, kind, target, logText, body)
 		if err != nil {
 			return results, err
 		}
@@ -191,7 +191,7 @@ func sendToConn(ctx context.Context, conn *connection, kind, target, msgID, even
 	return results, nil
 }
 
-func sendPayload(ctx context.Context, conn *connection, kind, target, logLabel string, payload any) (Result, error) {
+func sendPayload(ctx context.Context, conn *connection, kind, target, logText string, payload any) (Result, error) {
 	body, err := json.Marshal(payload)
 	if err != nil {
 		return Result{}, fmt.Errorf("编码消息: %w", err)
@@ -204,7 +204,7 @@ func sendPayload(ctx context.Context, conn *connection, kind, target, logLabel s
 	})
 	if err == nil {
 		logInfo(func() string {
-			return fmt.Sprintf("[Bot %s] %s sent", conn.id, logLabel)
+			return fmt.Sprintf("[Bot %s] %s", conn.id, logText)
 		})
 	}
 	return result, err
@@ -241,7 +241,7 @@ func uploadImageToConn(ctx context.Context, conn *connection, kind, target, url 
 
 func (e *MessageEvent) sendMessage(ctx context.Context, payload any) (Result, error) {
 	kind, target := e.scene()
-	return sendPayload(ctx, e.conn, kind, target, "Message "+eventLogID(e)+" reply", payload)
+	return sendPayload(ctx, e.conn, kind, target, "Message "+eventLogID(e)+" completed", payload)
 }
 
 // SendText 向本事件所在群或私聊对方发送文本，携带 Data.ID 作为 msg_id。
@@ -283,7 +283,7 @@ func (e *MessageEvent) SendImage(ctx context.Context, url string) (Result, error
 	if err != nil {
 		return upload, err
 	}
-	return sendPayload(ctx, e.conn, kind, target, "Message "+eventLogID(e)+" reply", mediaMessageBody{
+	return sendPayload(ctx, e.conn, kind, target, "Message "+eventLogID(e)+" completed", mediaMessageBody{
 		MsgType: 7,
 		Media:   media,
 		MsgID:   e.Data.ID,

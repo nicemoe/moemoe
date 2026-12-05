@@ -22,7 +22,7 @@ type BotInfo struct {
 	Ready json.RawMessage
 }
 
-// MessageAuthor 保留消息 author 中的身份、昵称和群角色字段。
+// MessageAuthor 保留消息 author 中的身份、昵称、群角色和机器人标记字段。
 type MessageAuthor struct {
 	ID             string `json:"id"`
 	MemberOpenID   string `json:"member_openid"`
@@ -30,6 +30,19 @@ type MessageAuthor struct {
 	MemberRole     string `json:"member_role"`
 	Nickname       string `json:"nickname"`
 	MemberNickname string `json:"member_nickname"`
+	Bot            bool   `json:"bot"`
+}
+
+// MessageMention 保留消息 mentions 中被提及成员的身份与标记字段。
+type MessageMention struct {
+	ID             string `json:"id"`
+	MemberOpenID   string `json:"member_openid"`
+	Username       string `json:"username"`
+	MemberNickname string `json:"member_nickname"`
+	MemberRole     string `json:"member_role"`
+	Scope          string `json:"scope"`
+	Bot            bool   `json:"bot"`
+	IsYou          bool   `json:"is_you"`
 }
 
 // MessageAttachment 保留消息 attachments 中的常见媒体字段；完整原文仍在 Payload 中。
@@ -44,12 +57,14 @@ type MessageScene struct {
 	Ext []string `json:"ext"`
 }
 
-// MessageData 保留消息 d 中的消息 ID、群标识、正文、发送者、附件和引用字段；私聊没有 group_openid。
+// MessageData 保留消息 d 中的消息 ID、群标识、群名称、正文、发送者、提及列表、附件和引用字段；私聊没有 group_openid。
 type MessageData struct {
 	ID           string              `json:"id"`
 	GroupOpenID  string              `json:"group_openid"`
+	GroupName    string              `json:"group_name"`
 	Content      string              `json:"content"`
 	Author       MessageAuthor       `json:"author"`
+	Mentions     []MessageMention    `json:"mentions"`
 	Attachments  []MessageAttachment `json:"attachments"`
 	MessageScene *MessageScene       `json:"message_scene"`
 	MsgElements  []json.RawMessage   `json:"msg_elements"`
@@ -83,15 +98,42 @@ func (e *MessageEvent) Role() string {
 	return e.Data.Author.MemberRole
 }
 
-// ToMe 对普通群消息检查正文是否包含机器人的精确提及；机器人 OpenID 未知时返回 false。
+// IsBot 返回发送者是否为机器人（author.bot 为 true）。
+func (e *MessageEvent) IsBot() bool {
+	return e.Data.Author.Bot
+}
+
+func (e *MessageEvent) mentionedSelfID() string {
+	for _, m := range e.Data.Mentions {
+		if m.IsYou {
+			return cmp.Or(m.MemberOpenID, m.ID)
+		}
+	}
+	return ""
+}
+
+// ToMe 对普通群消息检查 mentions 中的 is_you 标记或正文中的机器人精确提及；
 // 群 @ 和私聊消息返回 true；昵称不算提及。
 func (e *MessageEvent) ToMe() bool {
 	if e.Type != "GROUP_MESSAGE_CREATE" {
 		return true
 	}
+	for _, m := range e.Data.Mentions {
+		if m.IsYou {
+			return true
+		}
+	}
 	id := e.Bot.OpenID
 	return id != "" && (strings.Contains(e.Data.Content, "<@"+id+">") ||
 		strings.Contains(e.Data.Content, "<@!"+id+">"))
+}
+
+func stripMentionID(text, id string) string {
+	if id == "" || !strings.Contains(text, "<@") {
+		return text
+	}
+	text = strings.ReplaceAll(text, "<@"+id+">", "")
+	return strings.ReplaceAll(text, "<@!"+id+">", "")
 }
 
 // trimLeadingMention 移除字符串开头的一处 <@id> 或 <@!id> 提及（id 为非空 ASCII 字母数字）。
@@ -117,13 +159,15 @@ func trimLeadingMention(s string) string {
 }
 
 // Text 去除正文中的机器人提及和首尾空白，不修改 Data.Content。
-// OpenID 未知时，仅群 @ 事件移除开头的一处提及。
+// 优先按 Bot.OpenID 与 mentions 中 is_you 对应的标识精确剥离；均未知时，仅群 @ 事件移除开头的一处提及。
 func (e *MessageEvent) Text() string {
 	text := e.Data.Content
-	if id := e.Bot.OpenID; id != "" {
-		if strings.Contains(text, "<@") {
-			text = strings.ReplaceAll(text, "<@"+id+">", "")
-			text = strings.ReplaceAll(text, "<@!"+id+">", "")
+	botID := e.Bot.OpenID
+	mentionID := e.mentionedSelfID()
+	if botID != "" || mentionID != "" {
+		text = stripMentionID(text, botID)
+		if mentionID != botID {
+			text = stripMentionID(text, mentionID)
 		}
 	} else if e.Type == "GROUP_AT_MESSAGE_CREATE" {
 		text = trimLeadingMention(strings.TrimLeftFunc(text, isCommandSpace))
@@ -203,6 +247,18 @@ func (s *Server) OnGroupAtMessage(handler func(context.Context, *MessageEvent) e
 	return s.onMessage("GROUP_AT_MESSAGE_CREATE", handler)
 }
 
+// SetAllowBotMessages 设置是否处理发送者 author.bot 为 true 的消息；新服务默认为 true。
+// 设为 false 时仍记录收到消息的日志，随后静默跳过会话、命令与消息回调分发。
+func (s *Server) SetAllowBotMessages(allow bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.connections == nil {
+		return net.ErrClosed
+	}
+	s.allowBotMessages = allow
+	return nil
+}
+
 func (s *Server) onMessage(kind string, handler func(context.Context, *MessageEvent) error) error {
 	if handler == nil {
 		return errors.New("消息回调不能为空")
@@ -212,7 +268,10 @@ func (s *Server) onMessage(kind string, handler func(context.Context, *MessageEv
 	if s.connections == nil {
 		return net.ErrClosed
 	}
-	s.messageHandlers = append(s.messageHandlers, messageHandler{kind: kind, handle: handler})
+	next := make([]messageHandler, len(s.messageHandlers)+1)
+	copy(next, s.messageHandlers)
+	next[len(s.messageHandlers)] = messageHandler{kind: kind, handle: handler}
+	s.messageHandlers = next
 	return nil
 }
 
@@ -246,7 +305,10 @@ func (s *Server) OnEvent(kind string, handler func(context.Context, *Event) erro
 	if s.connections == nil {
 		return net.ErrClosed
 	}
-	s.eventHandlers = append(s.eventHandlers, eventHandler{kind: kind, handle: handler})
+	next := make([]eventHandler, len(s.eventHandlers)+1)
+	copy(next, s.eventHandlers)
+	next[len(s.eventHandlers)] = eventHandler{kind: kind, handle: handler}
+	s.eventHandlers = next
 	return nil
 }
 
@@ -300,7 +362,7 @@ func (e *Event) Send(ctx context.Context, message Message) ([]Result, error) {
 	if groupID == "" {
 		return nil, errors.New("通知事件缺少 group_openid，无法回复群消息")
 	}
-	return sendToConn(ctx, e.conn, "groups", groupID, "", e.ID, "Event "+e.Type+" reply", message)
+	return sendToConn(ctx, e.conn, "groups", groupID, "", e.ID, "Event "+e.Type+" completed", message)
 }
 
 // StartTask 启动归属于收到本通知的机器人连接的后台任务。
@@ -372,6 +434,18 @@ func (c *connection) event(appID string, raw json.RawMessage) error {
 	switch payload.Type {
 	case "GROUP_AT_MESSAGE_CREATE", "GROUP_MESSAGE_CREATE", "C2C_MESSAGE_CREATE":
 	default:
+		c.server.mu.RLock()
+		registered := c.server.eventHandlers
+		c.server.mu.RUnlock()
+		matched := 0
+		for _, h := range registered {
+			if h.kind == "" || h.kind == payload.Type {
+				matched++
+			}
+		}
+		if matched == 0 || c.closedErr() != nil {
+			return nil
+		}
 		c.dispatchEvent(&Event{
 			Bot:           botInfo,
 			Type:          payload.Type,
@@ -382,7 +456,7 @@ func (c *connection) event(appID string, raw json.RawMessage) error {
 			conn:          c,
 			fields:        decodeEventFields(payload.Data),
 			fieldsDecoded: true,
-		})
+		}, registered, matched)
 		return nil
 	}
 
@@ -408,31 +482,45 @@ func (c *connection) event(appID string, raw json.RawMessage) error {
 		return fmt.Errorf("%s 缺少发送者 id、member_openid 或 user_openid", payload.Type)
 	}
 	logInfo(func() string { return formatMessageLog(event) })
+	if event.Data.Author.Bot {
+		c.server.mu.RLock()
+		allowBot := c.server.allowBotMessages
+		c.server.mu.RUnlock()
+		if !allowBot {
+			return nil
+		}
+	}
 	if c.deliverSession(event) {
 		return nil
 	}
 
 	c.server.mu.RLock()
-	var handlers []func(context.Context, *MessageEvent) error
-	for _, registered := range c.server.messageHandlers {
-		if registered.kind == "" || registered.kind == event.Type {
-			handlers = append(handlers, registered.handle)
+	registered := c.server.messageHandlers
+	c.server.mu.RUnlock()
+	matched := 0
+	for _, h := range registered {
+		if h.kind == "" || h.kind == event.Type {
+			matched++
 		}
 	}
-	c.server.mu.RUnlock()
-	if len(handlers) == 0 || c.closedErr() != nil {
+	if matched == 0 || c.closedErr() != nil {
 		return nil
 	}
-	c.tasks.Add(len(handlers))
+	c.tasks.Add(matched)
 
-	for i, handler := range handlers {
+	dispatched := 0
+	for _, h := range registered {
+		if h.kind != "" && h.kind != event.Type {
+			continue
+		}
+		dispatched++
 		item := event
-		if i < len(handlers)-1 {
+		if dispatched < matched {
 			item = event.clone()
 		} else {
 			item.Bot.Ready = slices.Clone(item.Bot.Ready)
 		}
-		go c.handle(handler, item)
+		go c.handle(h.handle, item)
 	}
 	return nil
 }
@@ -441,6 +529,7 @@ func (e *MessageEvent) clone() *MessageEvent {
 	copy := *e
 	copy.Payload = slices.Clone(e.Payload)
 	copy.Bot.Ready = slices.Clone(e.Bot.Ready)
+	copy.Data.Mentions = slices.Clone(e.Data.Mentions)
 	copy.Data.Attachments = slices.Clone(e.Data.Attachments)
 	if e.Data.MessageScene != nil {
 		scene := MessageScene{Ext: slices.Clone(e.Data.MessageScene.Ext)}
@@ -469,27 +558,21 @@ func (c *connection) handle(handler func(context.Context, *MessageEvent) error, 
 	})
 }
 
-func (c *connection) dispatchEvent(event *Event) {
-	c.server.mu.RLock()
-	var handlers []func(context.Context, *Event) error
-	for _, registered := range c.server.eventHandlers {
-		if registered.kind == "" || registered.kind == event.Type {
-			handlers = append(handlers, registered.handle)
+func (c *connection) dispatchEvent(event *Event, registered []eventHandler, matched int) {
+	c.tasks.Add(matched)
+	dispatched := 0
+	for _, h := range registered {
+		if h.kind != "" && h.kind != event.Type {
+			continue
 		}
-	}
-	c.server.mu.RUnlock()
-	if len(handlers) == 0 || c.closedErr() != nil {
-		return
-	}
-	c.tasks.Add(len(handlers))
-	for i, handler := range handlers {
+		dispatched++
 		item := event
-		if i < len(handlers)-1 {
+		if dispatched < matched {
 			item = event.clone()
 		} else {
 			item.Bot.Ready = slices.Clone(item.Bot.Ready)
 		}
-		go c.handleEvent(handler, item)
+		go c.handleEvent(h.handle, item)
 	}
 }
 

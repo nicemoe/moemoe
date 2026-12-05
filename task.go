@@ -24,8 +24,17 @@ func (t *Task) Cancel() {
 	}
 }
 
-// Done 在该后台任务退出（完成、取消、失败或 panic 恢复）后关闭。
+var closedTaskDone = func() chan struct{} {
+	ch := make(chan struct{})
+	close(ch)
+	return ch
+}()
+
+// Done 在该后台任务退出（完成、取消、失败或 panic 恢复）后关闭；t 为 nil 时返回已关闭通道。
 func (t *Task) Done() <-chan struct{} {
+	if t == nil {
+		return closedTaskDone
+	}
 	return t.done
 }
 

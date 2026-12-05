@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -388,5 +389,145 @@ func TestCommandNameAndTrigger(t *testing.T) {
 	}
 	if got := srv.CommandName("摸摸"); got != "" {
 		t.Fatalf("关闭后 CommandName 应返回空串，实际 %q", got)
+	}
+}
+
+func TestOnUnmatchedMessagePipelineAndMentionsClone(t *testing.T) {
+	backend, url, ctx := newCallServer(t)
+	if err := backend.SetCommandMatching([]string{"/", ""}, nil); err != nil {
+		t.Fatal(err)
+	}
+
+	var events []string
+	var mu sync.Mutex
+	record := func(tag string) {
+		mu.Lock()
+		events = append(events, tag)
+		mu.Unlock()
+	}
+	done := make(chan string, 16)
+
+	toMeTrue := true
+	toMeFalse := false
+	// 命令 1：ToMe=true
+	if err := backend.RegisterCommand(moemoe.Command{
+		Name: "atonly", ToMe: &toMeTrue,
+		Handler: func(context.Context, *moemoe.MessageEvent, moemoe.CommandInput) error {
+			record("cmd:atonly")
+			done <- "cmd:atonly"
+			return nil
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	// 命令 2：ToMe=false，带权限拒绝
+	if err := backend.RegisterCommand(moemoe.Command{
+		Name: "deniedcmd", ToMe: &toMeFalse,
+		Permission: func(*moemoe.MessageEvent, []string) bool { return false },
+		Handler: func(context.Context, *moemoe.MessageEvent, moemoe.CommandInput) error {
+			record("cmd:deniedcmd")
+			done <- "cmd:deniedcmd"
+			return nil
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	// 命令 3：ToMe=false 正常命令
+	if err := backend.RegisterCommand(moemoe.Command{
+		Name: "ping", ToMe: &toMeFalse,
+		Handler: func(context.Context, *moemoe.MessageEvent, moemoe.CommandInput) error {
+			record("cmd:ping")
+			done <- "cmd:ping"
+			return nil
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	// 旁路观察者：故意原地改写 Mentions，验证 MessageEvent.clone 深拷贝隔离。
+	observerDone := make(chan string, 16)
+	if err := backend.OnMessage(func(_ context.Context, ev *moemoe.MessageEvent) error {
+		if len(ev.Data.Mentions) > 0 {
+			ev.Data.Mentions[0].ID = "corrupted-id"
+		}
+		observerDone <- ev.Data.ID
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	// 兜底流水线：只有未命中可触发命令时运行。
+	if err := backend.OnUnmatchedMessage(func(_ context.Context, ev *moemoe.MessageEvent) error {
+		if len(ev.Data.Mentions) > 0 && ev.Data.Mentions[0].ID == "corrupted-id" {
+			t.Errorf("MessageEvent.Data.Mentions 未深拷贝隔离")
+		}
+		record("fallback:" + ev.Data.ID)
+		done <- "fallback:" + ev.Data.ID
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	peer := dialCallPeer(t, ctx, url, "test-bot")
+	writeEventFrame(t, ctx, peer, readyFrame)
+
+	send := func(id, kind, content string, mentions []moemoe.MessageMention) {
+		msg := moemoe.MessageData{
+			ID:          id,
+			Content:     content,
+			GroupOpenID: "group-test",
+			Author:      moemoe.MessageAuthor{ID: "sender-test", MemberOpenID: "sender-test"},
+			Mentions:    mentions,
+		}
+		writeMessage(t, ctx, peer, kind, msg)
+	}
+
+	// 1. 命中普通命令：不进 fallback，旁路仍执行。
+	send("m1", "GROUP_MESSAGE_CREATE", "ping", nil)
+	if got := <-done; got != "cmd:ping" {
+		t.Fatalf("m1 = %q, want cmd:ping", got)
+	}
+	<-observerDone
+
+	// 2. 普通群聊发送 ToMe=true 的命令名（未 @）：不触发命令，落入 fallback。
+	send("m2", "GROUP_MESSAGE_CREATE", "atonly", []moemoe.MessageMention{{ID: "other-user"}})
+	if got := <-done; got != "fallback:m2" {
+		t.Fatalf("m2 = %q, want fallback:m2", got)
+	}
+	<-observerDone
+
+	// 3. 普通非命令群聊：落入 fallback。
+	send("m3", "GROUP_MESSAGE_CREATE", "随便聊聊", []moemoe.MessageMention{{ID: "other-user"}})
+	if got := <-done; got != "fallback:m3" {
+		t.Fatalf("m3 = %q, want fallback:m3", got)
+	}
+	<-observerDone
+
+	// 4. 权限拒绝的命令：被消费，不落入 fallback。
+	send("m4", "GROUP_MESSAGE_CREATE", "deniedcmd", nil)
+	<-observerDone
+	// 再发一条 m5 确认 m4 没有进入 fallback。
+	send("m5", "GROUP_MESSAGE_CREATE", "after-denied", nil)
+	if got := <-done; got != "fallback:m5" {
+		t.Fatalf("m5 = %q, want fallback:m5", got)
+	}
+	<-observerDone
+
+	if err := backend.Close(); err != nil {
+		t.Fatal(err)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	for _, ev := range events {
+		if ev == "fallback:m1" || ev == "fallback:m4" {
+			t.Fatalf("已命中或被权限拒绝的命令误触发兜底回调: %v", events)
+		}
+	}
+	// 顺便验证 nil Task.Done 不 panic 且已关闭。
+	var nilTask *moemoe.Task
+	select {
+	case <-nilTask.Done():
+	default:
+		t.Fatal("nil Task.Done() 应返回已关闭通道")
 	}
 }

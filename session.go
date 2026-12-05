@@ -190,6 +190,9 @@ func (s *Session) deliverLocked(event *MessageEvent) {
 }
 
 func (c *connection) deliverSession(event *MessageEvent) bool {
+	if c.server.sessionCount.Load() == 0 {
+		return false
+	}
 	c.mu.Lock()
 	if len(c.sessions) == 0 {
 		c.mu.Unlock()

@@ -177,3 +177,50 @@ func TestScheduleMisfireErrorIsolationAndShutdown(t *testing.T) {
 		t.Fatalf("Close 后注册定时任务应返回 net.ErrClosed，实际 %v", err)
 	}
 }
+
+func TestScheduleDefaultWaitRechecksWallClock(t *testing.T) {
+	srv := NewServer("")
+	defer func() { _ = srv.Close() }()
+
+	base := time.Date(2026, 4, 15, 7, 14, 59, 980_000_000, time.FixedZone("CST", 8*3600))
+	var calls atomic.Int32
+	now := func() time.Time {
+		switch calls.Add(1) {
+		case 1, 2:
+			// 首次安排与进入 wait：距 07:15:00 差 20ms
+			return base
+		case 3:
+			// 模拟定时唤醒瞬间墙钟回拨 15ms（仍在目标之前）
+			return base.Add(5 * time.Millisecond)
+		default:
+			// 二次等待后越过目标时间
+			return base.Add(30 * time.Millisecond)
+		}
+	}
+
+	ran := make(chan int32, 1)
+	task, err := srv.scheduleWithClock(Schedule{
+		ID: "wall-clock-recheck", Hours: []int{7}, Minutes: []int{15},
+		Location: base.Location(),
+		Run: func(context.Context) error {
+			select {
+			case ran <- calls.Load():
+			default:
+			}
+			return nil
+		},
+	}, now, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer task.Cancel()
+
+	select {
+	case gotCalls := <-ran:
+		if gotCalls < 4 {
+			t.Fatalf("墙钟回拨时未重新等待至目标时间，触发时 now 调用次数=%d", gotCalls)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("等待墙钟复核超时")
+	}
+}

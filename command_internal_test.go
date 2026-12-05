@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 // 预期来自 moemoe 0.0.8 的 Event.text 和 Registry.parse；这里只比较匹配与 args.raw。
@@ -327,5 +328,120 @@ func TestCommandMatchingCopiesConfiguration(t *testing.T) {
 	}
 	if err := backend.SetCommandMatching(nil, nil); !errors.Is(err, net.ErrClosed) {
 		t.Fatalf("关闭后应拒绝修改匹配配置: %v", err)
+	}
+}
+
+func TestPatternPrefilterDerivationAndSafety(t *testing.T) {
+	// 验证各类锚定正则都能正确推导出首/尾字预筛，且对非锚定、多行或空匹配正则保守不预筛。
+	for _, tc := range []struct {
+		name         string
+		expr         string
+		wantStart    bool
+		wantEnd      bool
+		shouldPass   []string
+		shouldReject []string
+	}{
+		{
+			name:         "start anchored alternation",
+			expr:         `\A(?<act>启用|停用)萌萌(?=[\s\x1c-\x1f]|\z)`,
+			wantStart:    true,
+			shouldPass:   []string{"启用萌萌", "停用其他"},
+			shouldReject: []string{`<faceType=6,faceId="0">`, "哈哈哈哈", ""},
+		},
+		{
+			name:         "case insensitive anchored",
+			expr:         `(?i)\AM[A-Z0-9]{11}\z`,
+			wantStart:    true,
+			wantEnd:      true,
+			shouldPass:   []string{"M23456789ABC", "m23456789abc"},
+			shouldReject: []string{"X23456789ABC", "M23456789AB!", ""},
+		},
+		{
+			name:         "end anchored suffix",
+			expr:         `\A(?<kungfu>[一-龥]{2,5})\s*宏\z`,
+			wantStart:    true,
+			wantEnd:      true,
+			shouldPass:   []string{"冰心宏", "太虚剑意 宏"},
+			shouldReject: []string{"冰心阵", "今天吃啥", "hello宏", ""},
+		},
+		{
+			name:         "caret non-multiline",
+			expr:         `^购买\s*(?<rest>.*)$`,
+			wantStart:    true,
+			shouldPass:   []string{"购买鱼饵"},
+			shouldReject: []string{"我想购买鱼饵", ""},
+		},
+		{
+			name:       "multiline caret stays conservative",
+			expr:       `(?m)^购买`,
+			wantStart:  false,
+			shouldPass: []string{"第一行\n购买", "购买"},
+		},
+		{
+			name:       "unanchored alternation stays conservative",
+			expr:       `\Afoo|bar`,
+			wantStart:  false,
+			shouldPass: []string{"foo", "xxbar"},
+		},
+		{
+			name:       "nullable pattern stays conservative",
+			expr:       `.*`,
+			wantStart:  false,
+			wantEnd:    false,
+			shouldPass: []string{"", "anything"},
+		},
+		{
+			name:         "partial case-insensitive with uppercase category",
+			expr:         `\A(?:(?i:a)|\p{Lu})`,
+			wantStart:    true,
+			shouldPass:   []string{"a", "A", "B"},
+			shouldReject: []string{"b", "1"},
+		},
+		{
+			name:       "one-armed conditional skips prefilter",
+			expr:       `\A(?(?=a)a)`,
+			wantStart:  false,
+			wantEnd:    false,
+			shouldPass: []string{"a", "b", ""},
+		},
+		{
+			name:       "negated supplementary rune skips prefilter",
+			expr:       `\A[^😀]`,
+			wantStart:  false,
+			wantEnd:    false,
+			shouldPass: []string{"😁", "a"},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cp, err := compilePattern(tc.expr, time.Second)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if (cp.startChars != nil) != tc.wantStart || (cp.endChars != nil) != tc.wantEnd {
+				t.Fatalf("预筛推导不符: start=%v(want %v) end=%v(want %v)", cp.startChars != nil, tc.wantStart, cp.endChars != nil, tc.wantEnd)
+			}
+			for _, s := range tc.shouldPass {
+				empty := s == ""
+				var first, last rune
+				if !empty {
+					rs := []rune(s)
+					first, last = rs[0], rs[len(rs)-1]
+				}
+				if !cp.mayMatch(empty, first, last) {
+					t.Errorf("输入 %q 被预筛误杀", s)
+				}
+			}
+			for _, s := range tc.shouldReject {
+				empty := s == ""
+				var first, last rune
+				if !empty {
+					rs := []rune(s)
+					first, last = rs[0], rs[len(rs)-1]
+				}
+				if cp.mayMatch(empty, first, last) {
+					t.Errorf("输入 %q 未被预筛过滤", s)
+				}
+			}
+		})
 	}
 }

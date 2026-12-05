@@ -121,9 +121,9 @@ func (c *connection) read(ctx context.Context) error {
 				if err := json.Unmarshal(frame.Data, &data); err != nil {
 					slog.Warn(fmt.Sprintf("[Bot %s] Decode gateway frame failed: %v", c.id, err))
 				} else if data.Up {
-					slog.Info(fmt.Sprintf("[Bot %s] QQ gateway restored", c.id))
+					slog.Debug(fmt.Sprintf("[Bot %s] QQ gateway restored", c.id))
 				} else {
-					slog.Warn(fmt.Sprintf("[Bot %s] Lost QQ gateway: %s", c.id, data.Reason))
+					slog.Debug(fmt.Sprintf("[Bot %s] Lost QQ gateway: %s", c.id, data.Reason))
 				}
 			}
 		case "event":

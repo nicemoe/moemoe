@@ -135,17 +135,18 @@ func (s *Server) scheduleWithClock(
 	}
 	if wait == nil {
 		wait = func(ctx context.Context, target time.Time) bool {
-			delay := target.Sub(now())
-			if delay <= 0 {
-				return ctx.Err() == nil
-			}
-			timer := time.NewTimer(delay)
-			defer timer.Stop()
-			select {
-			case <-ctx.Done():
-				return false
-			case <-timer.C:
-				return true
+			for {
+				delay := target.Sub(now())
+				if delay <= 0 {
+					return ctx.Err() == nil
+				}
+				timer := time.NewTimer(delay)
+				select {
+				case <-ctx.Done():
+					timer.Stop()
+					return false
+				case <-timer.C:
+				}
 			}
 		}
 	}

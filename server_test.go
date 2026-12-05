@@ -220,7 +220,7 @@ func (b *lockedBuffer) String() string {
 func TestServerLifecycleAndMessageLogs(t *testing.T) {
 	var logs lockedBuffer
 	previousLogger := slog.Default()
-	slog.SetDefault(slog.New(moemoe.NewLogHandler(&logs, nil)))
+	slog.SetDefault(slog.New(moemoe.NewLogHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug})))
 	defer slog.SetDefault(previousLogger)
 
 	backend, url, ctx := newCallServer(t)
@@ -248,6 +248,8 @@ func TestServerLifecycleAndMessageLogs(t *testing.T) {
 	case <-ctx.Done():
 		t.Fatal("命令回调未执行")
 	}
+	namedGroupFrame := `{"type":"event","app_id":"event-app","payload":{"id":"event-named","op":0,"s":43,"t":"GROUP_MESSAGE_CREATE","d":{"id":"message-named","group_openid":"group-test","group_name":"测试群","content":"你好","author":{"id":"sender-test","nickname":"小明"}}}}`
+	writeEventFrame(t, ctx, peer, namedGroupFrame)
 	if err := peer.ws.Ping(ctx); err != nil {
 		t.Fatal(err)
 	}
@@ -268,11 +270,12 @@ func TestServerLifecycleAndMessageLogs(t *testing.T) {
 	for _, want := range []string{
 		"] [moemoe] [INFO] [Bot test-bot] Robot client connected (1 online)",
 		"] [moemoe] [INFO] [Bot test-bot] Ready 测试机器人[bot-openid]",
-		"] [moemoe] [WARN] [Bot test-bot] Lost QQ gateway: network reset",
-		"] [moemoe] [INFO] [Bot test-bot] QQ gateway restored",
-		"] [moemoe] [INFO] [Bot test-bot] Message 24553599 群名片[sender-test@group-test]:  <@bot-openid> /ping ",
+		"] [moemoe] [DEBUG] [Bot test-bot] Lost QQ gateway: network reset",
+		"] [moemoe] [DEBUG] [Bot test-bot] QQ gateway restored",
+		"] [moemoe] [INFO] [Bot test-bot] Message 24553599 群名片[sender-test]@[group-test]:  <@bot-openid> /ping ",
 		"] [moemoe] [INFO] [Bot test-bot] Message 24553599 matched command ping",
-		"] [moemoe] [INFO] [Bot test-bot] Message 24553599 reply sent",
+		"] [moemoe] [INFO] [Bot test-bot] Message 24553599 completed",
+		"小明[sender-test]@测试群[group-test]: 你好",
 		"] [moemoe] [INFO] [Bot test-bot] Robot client disconnected",
 	} {
 		if !strings.Contains(output, want) {

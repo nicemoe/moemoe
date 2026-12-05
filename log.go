@@ -260,19 +260,32 @@ func eventLogID(event *MessageEvent) string {
 	return messageLogID(cmp.Or(event.Data.ID, event.ID))
 }
 
+var logLabelReplacer = strings.NewReplacer("\r\n", " ", "\r", " ", "\n", " ")
+
+func sanitizeLogLabel(s string) string {
+	if !strings.ContainsAny(s, "\r\n") {
+		return s
+	}
+	return logLabelReplacer.Replace(s)
+}
+
 func formatMessageLog(event *MessageEvent) string {
 	var sender strings.Builder
 	if event.IsGroup() {
-		if name := cmp.Or(event.Data.Author.MemberNickname, event.Data.Author.Nickname); name != "" {
+		if name := sanitizeLogLabel(cmp.Or(event.Data.Author.MemberNickname, event.Data.Author.Nickname)); name != "" {
 			sender.WriteString(name)
 		}
 		sender.WriteByte('[')
 		sender.WriteString(event.UserOpenID())
-		sender.WriteByte('@')
+		sender.WriteString("]@")
+		if groupName := sanitizeLogLabel(event.Data.GroupName); groupName != "" {
+			sender.WriteString(groupName)
+		}
+		sender.WriteByte('[')
 		sender.WriteString(event.Data.GroupOpenID)
 		sender.WriteByte(']')
 	} else {
-		if name := cmp.Or(event.Data.Author.Nickname, event.Data.Author.MemberNickname); name != "" {
+		if name := sanitizeLogLabel(cmp.Or(event.Data.Author.Nickname, event.Data.Author.MemberNickname)); name != "" {
 			sender.WriteString(name)
 		}
 		sender.WriteByte('[')
