@@ -1,6 +1,6 @@
 # moemoe
 
-面向 `robot` WebSocket JSON 协议的轻量级 Go QQ 机器人应用端框架。
+面向 [`robot`](https://github.com/nicemoe/robot) WebSocket JSON 协议的轻量级 Go QQ 机器人应用端框架。
 
 设计克制、单包导出（`package moemoe`）、仅依赖标准库与 `github.com/coder/websocket`、`github.com/dlclark/regexp2`，不包含具体业务规则、数据库或浏览器截图依赖。
 
@@ -154,7 +154,7 @@ func main() {
 
 ## 协议说明
 
-`moemoe` 作为应用端接入 `robot` 协议端发起的 WebSocket 连接：
+`moemoe` 作为应用端接入 [`robot`](https://github.com/nicemoe/robot) 协议端发起的 WebSocket 连接：
 
 - 鉴权请求头：`Authorization: Bearer <accessToken>`（`accessToken` 为空时不校验）与 `X-Bot-Id: <botID>`
 - 上行帧：`ready`、`event`、`result`
