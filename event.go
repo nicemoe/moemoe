@@ -103,23 +103,27 @@ func (e *MessageEvent) IsBot() bool {
 	return e.Data.Author.Bot
 }
 
+func (m MessageMention) isDirectSelf() bool {
+	return m.IsYou && m.Scope != "all"
+}
+
 func (e *MessageEvent) mentionedSelfID() string {
 	for _, m := range e.Data.Mentions {
-		if m.IsYou {
+		if m.isDirectSelf() {
 			return cmp.Or(m.MemberOpenID, m.ID)
 		}
 	}
 	return ""
 }
 
-// ToMe 对普通群消息检查 mentions 中的 is_you 标记或正文中的机器人精确提及；
-// 群 @ 和私聊消息返回 true；昵称不算提及。
+// ToMe 对普通群消息检查 mentions 中指向机器人自身的 is_you 标记（排除 scope=="all" 的 @全体成员）或正文中的机器人精确提及；
+// 群 @ 和私聊消息返回 true；昵称和 @全体成员 不算提及。
 func (e *MessageEvent) ToMe() bool {
 	if e.Type != "GROUP_MESSAGE_CREATE" {
 		return true
 	}
 	for _, m := range e.Data.Mentions {
-		if m.IsYou {
+		if m.isDirectSelf() {
 			return true
 		}
 	}

@@ -448,6 +448,30 @@ func TestGroupMessageMentionsIsYouBeforeReady(t *testing.T) {
 	if ev2.ToMe() || ev2.Text() != "<@OTHER123> 绑定区服 幽月轮" {
 		t.Fatalf("is_you=false 不应误判或剥离: toMe=%v text=%q", ev2.ToMe(), ev2.Text())
 	}
+
+	// 3. @全体成员（scope="all" 且 is_you=true）：不算直接提及机器人，ToMe 必须为 false 且不触发命令。
+	allMentionFrame := `{"type":"event","app_id":"event-app","payload":{"id":"ev-m3","t":"GROUP_MESSAGE_CREATE","d":{"id":"msg-m3","group_openid":"group-test","content":"<@all>  测试全体原始消息","author":{"member_openid":"sender-test"},"mentions":[{"is_you":true,"scope":"all","username":"全体成员"}]}}}`
+	writeEventFrame(t, ctx, peer, allMentionFrame)
+	ev3 := receiveMessage(t, ctx, received)
+	if ev3.ToMe() || ev3.Text() != "<@all>  测试全体原始消息" {
+		t.Fatalf("@全体成员 不应判为 ToMe 或修改正文: toMe=%v text=%q", ev3.ToMe(), ev3.Text())
+	}
+
+	// 4. 同时 @全体成员 与 @机器人（scope="all" 排在前面）：仍应识别机器人自身并剥离机器人提及。
+	allAndSelfFrame := `{"type":"event","app_id":"event-app","payload":{"id":"ev-m4","t":"GROUP_MESSAGE_CREATE","d":{"id":"msg-m4","group_openid":"group-test","content":"<@F88351C19531DC0E23E3EA465C41F37A> 绑定区服 <@all>","author":{"member_openid":"sender-test"},"mentions":[{"is_you":true,"scope":"all","username":"全体成员"},{"id":"F88351C19531DC0E23E3EA465C41F37A","member_openid":"F88351C19531DC0E23E3EA465C41F37A","is_you":true,"bot":true,"username":"萌萌"}]}}}`
+	writeEventFrame(t, ctx, peer, allAndSelfFrame)
+	ev4 := receiveMessage(t, ctx, received)
+	if !ev4.ToMe() || ev4.Text() != "绑定区服 <@all>" {
+		t.Fatalf("同时 @全体成员 与 @机器人 处理异常: toMe=%v text=%q", ev4.ToMe(), ev4.Text())
+	}
+	select {
+	case args := <-matched:
+		if args != "<@all>" {
+			t.Fatalf("同时 @全体成员 与 @机器人 时命令参数不符: %q", args)
+		}
+	case <-ctx.Done():
+		t.Fatal("等待同时 @全体成员 与 @机器人 命令超时")
+	}
 }
 
 func TestAllowBotMessages(t *testing.T) {
