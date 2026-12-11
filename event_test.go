@@ -626,6 +626,37 @@ func TestAllowBotMessages(t *testing.T) {
 	})
 }
 
+func TestUnionOpenIDParsing(t *testing.T) {
+	backend, url, ctx := newCallServer(t)
+	received := make(chan *moemoe.MessageEvent, 2)
+	if err := backend.OnMessage(func(_ context.Context, event *moemoe.MessageEvent) error {
+		received <- event
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	peer := dialCallPeer(t, ctx, url, "test-bot")
+
+	withUnion := `{"type":"event","app_id":"app-union","payload":{"op":0,"s":4,"t":"GROUP_MESSAGE_CREATE","id":"ev-u1","d":{"id":"msg-u1","group_openid":"C811BEFE058CE191CB54498E5EA7E25C","union_group_openid":"CD5C30DA82E889A8D1767B7180F27893","content":"哈哈哈","author":{"id":"5AC00C039E3A694A6131AE19824478ED","member_openid":"5AC00C039E3A694A6131AE19824478ED","union_openid":"33D80BFDA8410FDABF2A8E4DC0A69CF1","member_nickname":"神奇","member_role":"owner","bot":false},"mentions":[{"id":"M1","member_openid":"M1","union_openid":"UM1","username":"路人"}]}}}`
+	writeEventFrame(t, ctx, peer, withUnion)
+	ev1 := receiveMessage(t, ctx, received)
+	if ev1.Data.GroupOpenID != "C811BEFE058CE191CB54498E5EA7E25C" ||
+		ev1.UnionGroupOpenID() != "CD5C30DA82E889A8D1767B7180F27893" ||
+		ev1.UserOpenID() != "5AC00C039E3A694A6131AE19824478ED" ||
+		ev1.UnionOpenID() != "33D80BFDA8410FDABF2A8E4DC0A69CF1" ||
+		len(ev1.Data.Mentions) != 1 || ev1.Data.Mentions[0].UnionOpenID != "UM1" {
+		t.Fatalf("union 字段解析不符: data=%+v", ev1.Data)
+	}
+
+	withoutUnion := `{"type":"event","app_id":"app-legacy","payload":{"op":0,"s":5,"t":"GROUP_MESSAGE_CREATE","id":"ev-u2","d":{"id":"msg-u2","group_openid":"G2","content":"旧机器人","author":{"id":"U2","member_openid":"U2","member_role":"member"}}}}`
+	writeEventFrame(t, ctx, peer, withoutUnion)
+	ev2 := receiveMessage(t, ctx, received)
+	if ev2.Data.GroupOpenID != "G2" || ev2.UserOpenID() != "U2" ||
+		ev2.UnionGroupOpenID() != "" || ev2.UnionOpenID() != "" {
+		t.Fatalf("无 union 字段事件不应回退或错填: data=%+v", ev2.Data)
+	}
+}
+
 func writeEventFrame(t *testing.T, ctx context.Context, peer callPeer, frame string) {
 	t.Helper()
 	if err := peer.ws.Write(ctx, websocket.MessageText, []byte(frame)); err != nil {

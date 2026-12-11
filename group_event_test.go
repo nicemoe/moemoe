@@ -95,15 +95,17 @@ func TestOnEventGroupNotificationsAndEventIDSend(t *testing.T) {
 		t.Fatalf("GROUP_JOIN_REQUEST 字段不符: %+v", evReq)
 	}
 
-	// 3. GROUP_MEMBER_ADD 正常分发，且不触发消息回调。
-	memFrame := `{"type":"event","app_id":"app-1","payload":{"id":"ev-mem-1","s":12,"t":"GROUP_MEMBER_ADD","d":{"group_openid":"grp-1","member_openid":"mem-2"}}}`
+	// 3. GROUP_MEMBER_ADD 正常分发（含 union_group_openid / union_openid 解析），且不触发消息回调。
+	memFrame := `{"type":"event","app_id":"app-1","payload":{"id":"ev-mem-1","s":12,"t":"GROUP_MEMBER_ADD","d":{"group_openid":"grp-1","union_group_openid":"ugrp-1","member_openid":"mem-2","union_openid":"umem-2"}}}`
 	if err := peer.ws.Write(ctx, websocket.MessageText, []byte(memFrame)); err != nil {
 		t.Fatal(err)
 	}
 	select {
 	case evMem := <-gotMember:
-		if evMem.MemberOpenID() != "mem-2" || evMem.GroupOpenID() != "grp-1" {
-			t.Fatalf("GROUP_MEMBER_ADD 字段不符: %+v", evMem)
+		if evMem.MemberOpenID() != "mem-2" || evMem.GroupOpenID() != "grp-1" ||
+			evMem.UnionGroupOpenID() != "ugrp-1" || evMem.UnionOpenID() != "umem-2" {
+			t.Fatalf("GROUP_MEMBER_ADD 字段不符: group=%q ugroup=%q member=%q umember=%q",
+				evMem.GroupOpenID(), evMem.UnionGroupOpenID(), evMem.MemberOpenID(), evMem.UnionOpenID())
 		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("未收到 GROUP_MEMBER_ADD 通知")

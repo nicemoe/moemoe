@@ -27,6 +27,7 @@ type MessageAuthor struct {
 	ID             string `json:"id"`
 	MemberOpenID   string `json:"member_openid"`
 	UserOpenID     string `json:"user_openid"`
+	UnionOpenID    string `json:"union_openid"`
 	MemberRole     string `json:"member_role"`
 	Nickname       string `json:"nickname"`
 	MemberNickname string `json:"member_nickname"`
@@ -37,6 +38,7 @@ type MessageAuthor struct {
 type MessageMention struct {
 	ID             string `json:"id"`
 	MemberOpenID   string `json:"member_openid"`
+	UnionOpenID    string `json:"union_openid"`
 	Username       string `json:"username"`
 	MemberNickname string `json:"member_nickname"`
 	MemberRole     string `json:"member_role"`
@@ -59,15 +61,16 @@ type MessageScene struct {
 
 // MessageData 保留消息 d 中的消息 ID、群标识、群名称、正文、发送者、提及列表、附件和引用字段；私聊没有 group_openid。
 type MessageData struct {
-	ID           string              `json:"id"`
-	GroupOpenID  string              `json:"group_openid"`
-	GroupName    string              `json:"group_name"`
-	Content      string              `json:"content"`
-	Author       MessageAuthor       `json:"author"`
-	Mentions     []MessageMention    `json:"mentions"`
-	Attachments  []MessageAttachment `json:"attachments"`
-	MessageScene *MessageScene       `json:"message_scene"`
-	MsgElements  []json.RawMessage   `json:"msg_elements"`
+	ID               string              `json:"id"`
+	GroupOpenID      string              `json:"group_openid"`
+	UnionGroupOpenID string              `json:"union_group_openid"`
+	GroupName        string              `json:"group_name"`
+	Content          string              `json:"content"`
+	Author           MessageAuthor       `json:"author"`
+	Mentions         []MessageMention    `json:"mentions"`
+	Attachments      []MessageAttachment `json:"attachments"`
+	MessageScene     *MessageScene       `json:"message_scene"`
+	MsgElements      []json.RawMessage   `json:"msg_elements"`
 }
 
 // MessageEvent 是群 @、普通群或私聊消息，Type 保留 payload.t。
@@ -86,6 +89,16 @@ type MessageEvent struct {
 // UserOpenID 按 author.id、member_openid、user_openid 的顺序返回首个非空标识。
 func (e *MessageEvent) UserOpenID() string {
 	return cmp.Or(e.Data.Author.ID, e.Data.Author.MemberOpenID, e.Data.Author.UserOpenID)
+}
+
+// UnionOpenID 返回 author.union_openid；缺失时为空串，不回退到普通 openid。
+func (e *MessageEvent) UnionOpenID() string {
+	return e.Data.Author.UnionOpenID
+}
+
+// UnionGroupOpenID 返回 d.union_group_openid；缺失时为空串，不回退到 group_openid。
+func (e *MessageEvent) UnionGroupOpenID() string {
+	return e.Data.UnionGroupOpenID
 }
 
 // IsGroup 按 group_openid 是否非空判断群聊场景，沿用 Python moemoe 的规则。
@@ -317,9 +330,11 @@ func (s *Server) OnEvent(kind string, handler func(context.Context, *Event) erro
 }
 
 type eventDataFields struct {
-	GroupOpenID   string `json:"group_openid"`
-	MemberOpenID  string `json:"member_openid"`
-	JoinRequestID string `json:"join_request_id"`
+	GroupOpenID      string `json:"group_openid"`
+	UnionGroupOpenID string `json:"union_group_openid"`
+	MemberOpenID     string `json:"member_openid"`
+	UnionOpenID      string `json:"union_openid"`
+	JoinRequestID    string `json:"join_request_id"`
 }
 
 func decodeEventFields(raw json.RawMessage) eventDataFields {
@@ -343,8 +358,14 @@ func (e *Event) parsedFields() eventDataFields {
 // GroupOpenID 返回事件载荷 d.group_openid；不存在时返回空串。
 func (e *Event) GroupOpenID() string { return e.parsedFields().GroupOpenID }
 
+// UnionGroupOpenID 返回事件载荷 d.union_group_openid；不存在时返回空串。
+func (e *Event) UnionGroupOpenID() string { return e.parsedFields().UnionGroupOpenID }
+
 // MemberOpenID 返回事件载荷 d.member_openid；不存在时返回空串。
 func (e *Event) MemberOpenID() string { return e.parsedFields().MemberOpenID }
+
+// UnionOpenID 返回事件载荷 d.union_openid；不存在时返回空串。
+func (e *Event) UnionOpenID() string { return e.parsedFields().UnionOpenID }
 
 // JoinRequestID 返回事件载荷 d.join_request_id；不存在时返回空串。
 func (e *Event) JoinRequestID() string { return e.parsedFields().JoinRequestID }
